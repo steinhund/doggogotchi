@@ -141,12 +141,7 @@
       b += `<ellipse cx="100" cy="164" rx="${lw * 0.8}" ry="10" fill="${s.light}" opacity=".55"/>`;
       b += `<ellipse cx="100" cy="182" rx="${lw * 0.55}" ry="10" fill="${s.cream}" opacity=".7"/>`;
       if (s.capy) b += furMarks([[60, 168], [140, 170], [78, 160], [124, 158]], s.shade);
-      if (opt.blanket) {
-        b += `<g class="blanket"><path d="M${100 - lw + 14} 166 Q100 140 ${100 + lw - 2} 162 Q${100 + lw + 8} 178 ${100 + lw - 4} 190 Q100 200 ${100 - lw + 10} 190 Q${100 - lw + 2} 178 ${100 - lw + 14} 166 Z" fill="#AFA9EC" ${O}/>` +
-          `<path d="M${100 - lw + 12} 182 Q100 192 ${100 + lw - 4} 182" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round" fill="none" opacity=".8"/>` +
-          [[100 - lw * 0.45, 166], [100 + lw * 0.1, 158], [100 + lw * 0.6, 170], [100 - lw * 0.05, 176]].map(([x, y]) => `<path d="M${x} ${y - 5} l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z" fill="#FFE27A"/>`).join('') + `</g>`;
-      }
-      b += mir(`<ellipse cx="74" cy="192" rx="15" ry="8" fill="${F}" ${O}/>` + paw(66, 193, 8, 5.5, s.paw || s.cream));
+      if (!opt.blanket) b += mir(`<ellipse cx="74" cy="192" rx="15" ry="8" fill="${F}" ${O}/>` + paw(66, 193, 8, 5.5, s.paw || s.cream));
     }
     if (opt.dirty) {
       b += `<g opacity=".55"><circle cx="72" cy="${lie ? 168 : 138}" r="6" fill="#8a6a4a"/><circle cx="128" cy="${lie ? 176 : 160}" r="7" fill="#8a6a4a"/><circle cx="118" cy="${lie ? 164 : 130}" r="4" fill="#8a6a4a"/><circle cx="84" cy="${lie ? 180 : 170}" r="3" fill="#8a6a4a"/></g>`;
@@ -197,12 +192,25 @@
 
     const hdy = g.dy + (lie ? 40 : 0);
     const tilt = lie ? ' rotate(-8 100 120)' : '';
+    let quilt = '';
+    if (lie && opt.blanket) {
+      const W = (bw + (s.long ? 30 : 16)) * g.bs + 8, top = 158 + g.dy * 0.6, L = 100 - W, R = 100 + W;
+      const edge = `Q${L + W * 0.5} ${top - 2} 100 ${top + 2} Q${100 + W * 0.5} ${top - 16} ${R - 8} ${top + 6}`;
+      const hem = `M${L + 6} ${top + 10} ${edge}`;
+      const star = (x, y) => `<path d="M${x} ${y - 5} l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z" fill="#FFE27A"/>`;
+      quilt = `<g class="blanket">` +
+        `<path d="M${L + 6} 196 Q${L - 6} 194 ${L - 2} ${top + 22} Q${L} ${top + 12} ${L + 6} ${top + 10} ${edge} Q${R + 8} ${top + 16} ${R + 2} 188 Q${R} 196 ${R - 8} 196 Z" fill="#AFA9EC" ${O}/>` +
+        `<path d="${hem}" stroke="${INK}" stroke-width="15" stroke-linecap="round" fill="none"/><path d="${hem}" stroke="#FFF6E9" stroke-width="9" stroke-linecap="round" fill="none"/>` +
+        `<path d="M${L + 2} 186 Q100 ${top + 26} ${R - 2} 186" stroke="#8F87D6" stroke-width="2.5" stroke-dasharray="5 6" stroke-linecap="round" fill="none"/>` +
+        star(100 - W * 0.6, top + 26) + star(100 - W * 0.15, top + 22) + star(100 + W * 0.4, top + 14) + star(100 + W * 0.75, top + 28) + star(100 - W * 0.38, 186) + star(100 + W * 0.12, 188) +
+        mir(paw(78, top + 4, 9, 6, s.paw || s.cream)) + `</g>`;
+    }
     const stink = opt.dirty ? `<g class="stink" fill="none" stroke="#8fbf6a" stroke-width="3" stroke-linecap="round"><path d="M52 40 q-6 -8 0 -16 q6 -8 0 -16"/><path d="M150 36 q-6 -8 0 -16 q6 -8 0 -16"/></g>` : '';
 
     return `<svg viewBox="0 0 200 200" class="pet-svg" role="img" aria-label="${species}, ${mood}">` +
       `<g class="p-all"><g transform="translate(100 195) scale(${g.bs}) translate(-100 -195)"><ellipse cx="100" cy="194" rx="${lie ? bw + 34 : bw + 10}" ry="7" fill="${INK}" opacity=".13"/><g class="p-body">${b}</g></g>` +
       `<g transform="translate(0 ${hdy})">${lie ? '' : (s.neck || '') + acc}</g>` +
-      `<g transform="translate(0 ${hdy}) translate(100 120) scale(${g.hs}) translate(-100 -120)${tilt}"><g class="p-head">${h}</g></g></g>` +
+      `<g transform="translate(0 ${hdy}) translate(100 120) scale(${g.hs}) translate(-100 -120)${tilt}"><g class="p-head">${h}</g></g>${quilt}</g>` +
       stink + `</svg>`;
   }
 
