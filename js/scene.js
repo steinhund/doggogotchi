@@ -13,28 +13,96 @@
   function room(hour) {
     const sky = skyColor(hour);
     const night = sky === '#2B2F5C';
-    const skyExtras = night
-      ? `<circle cx="118" cy="92" r="12" fill="#FFF3C4"/><circle cx="112" cy="88" r="11" fill="${sky}"/><circle cx="66" cy="84" r="2" fill="#fff"/><circle cx="90" cy="124" r="1.6" fill="#fff"/><circle cx="130" cy="130" r="1.8" fill="#fff"/>`
-      : `<circle cx="120" cy="92" r="13" fill="#FFE27A"/><ellipse cx="78" cy="122" rx="20" ry="8" fill="#fff" opacity=".9"/>`;
+    const golden = hour >= 6 && hour < 8 ? 'dawn' : hour >= 18 && hour < 20 ? 'dusk' : '';
+    const lampOn = night || !!golden;
+    const beam = night ? '#C9D4FF' : golden ? '#FFC58A' : '#FFF1B8';
+    const W = 'stroke="#5b3a29" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+
+    const skyArt = night
+      ? `<circle cx="132" cy="146" r="14" fill="#FFF3C4"/><circle cx="125" cy="141" r="13" fill="${sky}"/>
+         ${[[58, 132, 2], [84, 160, 1.6], [112, 196, 1.8], [62, 206, 1.4], [148, 214, 1.6], [96, 128, 1.3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}
+         <path d="M72 180 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 Z" fill="#FFF3C4"/>`
+      : golden
+        ? `<circle cx="${golden === 'dawn' ? 70 : 130}" cy="214" r="18" fill="#FF9F6B"/><rect x="42" y="214" width="116" height="20" fill="#F7A07A" opacity=".6"/><ellipse cx="92" cy="150" rx="24" ry="7" fill="#FFD6E0"/><ellipse cx="128" cy="172" rx="16" ry="5" fill="#FFD6E0"/>`
+        : `<circle cx="134" cy="142" r="15" fill="#FFE27A"/><ellipse cx="78" cy="160" rx="22" ry="8" fill="#fff"/><ellipse cx="92" cy="154" rx="12" ry="8" fill="#fff"/><ellipse cx="128" cy="196" rx="16" ry="6" fill="#fff" opacity=".9"/>
+           <path d="M60 196 q4 -4 8 0 q4 -4 8 0" fill="none" stroke="#5b3a29" stroke-width="1.6" stroke-linecap="round"/>`;
+
+    const bunting = [[30, '#F4A6B4'], [80, '#FFE27A'], [130, '#BFE8D6'], [175, '#AEDCFF'], [225, '#F4A6B4'], [270, '#FFE27A'], [320, '#BFE8D6'], [370, '#AEDCFF']]
+      .map(([x, c]) => { const y = 18 + 28.5 * Math.sin(Math.PI * ((x % 200) / 200)); return `<path d="M${x - 11} ${y - 2} L${x + 11} ${y - 2} L${x} ${y + 20} Z" fill="${c}" ${W}/>`; }).join('');
+
+    // floor planks: alternating shades, staggered seams
+    const rows = [[390, '#EDC197'], [418, '#E6B788'], [446, '#EDC197'], [474, '#E6B788']];
+    const planks = rows.map(([y, c], i) => `<rect x="0" y="${y}" width="400" height="28" fill="${c}"/>` +
+      [0, 1, 2, 3].map((k) => { const x = ((k * 120 + i * 55) % 400) + 20; return `<path d="M${x} ${y + 3} V${y + 25}" stroke="#D29E6E" stroke-width="2"/>`; }).join('') +
+      `<path d="M0 ${y + 28} H400" stroke="#D29E6E" stroke-width="2"/>`).join('');
+
     return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" class="bg-svg">
-      <defs><pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="3" fill="#FFDDBD"/><circle cx="20" cy="20" r="3" fill="#FFDDBD"/></pattern></defs>
-      <rect width="400" height="500" fill="#FFEBD6"/><rect width="400" height="390" fill="url(#dots)"/>
-      <path d="M0 18 Q100 48 200 18 Q300 48 400 18" fill="none" stroke="#C98B5E" stroke-width="2.5"/>
-      ${[[30, '#F4A6B4'], [80, '#FFE27A'], [130, '#BFE8D6'], [175, '#AEDCFF'], [225, '#F4A6B4'], [270, '#FFE27A'], [320, '#BFE8D6'], [370, '#AEDCFF']].map(([x, c]) => { const y = 18 + 30 * Math.sin(Math.PI * ((x % 200) / 200)) * 0.95; return `<path d="M${x - 11} ${y - 2} L${x + 11} ${y - 2} L${x} ${y + 20} Z" fill="${c}" ${O} stroke-width="2"/>`; }).join('')}
-      <g transform="translate(250 92)"><rect x="0" y="34" width="110" height="10" rx="4" fill="#C98B5E" ${O}/><path d="M18 34 L22 12 L42 12 L46 34 Z" fill="#E8637A" ${O}/><path d="M32 12 Q20 -6 26 -14 Q34 -4 32 12 Q36 -10 48 -10 Q44 6 32 12" fill="#6FBF73" ${O} stroke-width="2.5"/><circle cx="82" cy="18" r="16" fill="#FFF6E9" ${O}/><path d="M82 8 V18 L90 22" fill="none" ${O} stroke-width="2.5"/></g>
-      <g transform="translate(0 100)">
-      <rect x="44" y="64" width="112" height="96" rx="10" fill="${sky}"/>${skyExtras}
-      <rect x="44" y="64" width="112" height="96" rx="10" fill="none" ${O} stroke-width="5"/>
-      <path d="M100 64 V160 M44 112 H156" ${O} stroke-width="4"/>
-      <path d="M34 56 Q60 60 62 112 Q50 150 30 168 Z" fill="#F4A6B4" ${O}/><path d="M166 56 Q140 60 138 112 Q150 150 170 168 Z" fill="#F4A6B4" ${O}/>
-      <rect x="28" y="50" width="144" height="10" rx="5" fill="#C98B5E" ${O}/>
-      <rect x="270" y="80" width="74" height="58" rx="6" fill="#FFF6E9" ${O}/><path d="M290 110 q-8 -8 0 -12 q6 -2 6 6 h18 q0 -8 6 -6 q8 4 0 12 q8 8 0 12 q-6 2 -6 -6 h-18 q0 8 -6 6 q-8 -4 0 -12 Z" fill="#fff" ${O} stroke-width="2.5"/>
-      <rect y="286" width="400" height="114" fill="#EDC197"/><path d="M0 286 H400" ${O} stroke-width="4"/>
-      <path d="M0 322 H400 M0 362 H400 M80 286 V322 M220 286 V322 M340 286 V322 M150 322 V362 M290 322 V362 M60 362 V400 M200 362 V400 M330 362 V400" stroke="#D9A97B" stroke-width="2"/>
-      <ellipse cx="200" cy="360" rx="150" ry="30" fill="#BFE8D6" ${O}/><ellipse cx="200" cy="360" rx="118" ry="20" fill="none" stroke="#9FD8C0" stroke-width="3" stroke-dasharray="6 7"/>
-      <g transform="translate(18 300)"><ellipse cx="40" cy="34" rx="44" ry="18" fill="#B5D4F4" ${O}/><ellipse cx="40" cy="28" rx="32" ry="10" fill="#E6F1FB"/></g>
-      <g transform="translate(320 318)"><path d="M0 0 L44 0 L38 22 L6 22 Z" fill="#E8637A" ${O}/><ellipse cx="22" cy="0" rx="22" ry="5" fill="#C98B5E" ${O}/></g>
-    </g></svg>`;
+      <defs>
+        <pattern id="wp" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3" fill="#FFDDBD"/><path d="M24 20 l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z" fill="#FFE3C7"/></pattern>
+        <radialGradient id="glow"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".85"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${beam}" stop-opacity=".55"/><stop offset="1" stop-color="${beam}" stop-opacity="0"/></linearGradient>
+      </defs>
+
+      <!-- wall -->
+      <rect width="400" height="500" fill="#FFEBD6"/><rect width="400" height="300" fill="url(#wp)"/>
+      <path d="M0 18 Q100 46 200 18 Q300 46 400 18" fill="none" stroke="#C98B5E" stroke-width="2.5"/>${bunting}
+
+      <!-- wainscoting -->
+      <rect y="300" width="400" height="86" fill="#FFDCC0"/>
+      ${[0, 1, 2, 3, 4].map((i) => `<rect x="${12 + i * 78}" y="314" width="64" height="58" rx="6" fill="none" stroke="#F2BF9B" stroke-width="3"/>`).join('')}
+      <rect x="-4" y="294" width="408" height="9" rx="3" fill="#F6C9A6" ${W}/>
+
+      <!-- window -->
+      <rect x="18" y="98" width="164" height="8" rx="4" fill="#C98B5E" ${W}/><circle cx="18" cy="102" r="7" fill="#C98B5E" ${W}/><circle cx="182" cy="102" r="7" fill="#C98B5E" ${W}/>
+      <rect x="40" y="114" width="120" height="120" rx="12" fill="${sky}"/>${skyArt}
+      <rect x="40" y="114" width="120" height="120" rx="12" fill="none" stroke="#5b3a29" stroke-width="5"/>
+      <path d="M100 114 V234 M40 174 H160" stroke="#5b3a29" stroke-width="4"/>
+      <path d="M26 106 Q58 108 62 150 Q50 168 44 196 Q36 228 26 246 Q18 200 22 150 Z" fill="#F4A6B4" ${W}/>
+      <path d="M174 106 Q142 108 138 150 Q150 168 156 196 Q164 228 174 246 Q182 200 178 150 Z" fill="#F4A6B4" ${W}/>
+      <rect x="36" y="186" width="14" height="8" rx="4" fill="#E8637A" ${W}/><rect x="150" y="186" width="14" height="8" rx="4" fill="#E8637A" ${W}/>
+      <rect x="30" y="232" width="140" height="11" rx="4" fill="#C98B5E" ${W}/>
+      <g transform="translate(130 204)"><path d="M-10 28 L10 28 L8 12 L-8 12 Z" fill="#D9784E" ${W}/><rect x="-5" y="-6" width="10" height="20" rx="5" fill="#7BBF6A" ${W}/><path d="M-5 4 h-5 v-8" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/><path d="M5 0 h5 v-7" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/><circle cx="0" cy="-8" r="3" fill="#F4A6B4"/></g>
+      <g transform="translate(58 214)"><rect x="-9" y="0" width="18" height="18" rx="3" fill="#85B7EB" ${W}/><circle cx="0" cy="-6" r="8" fill="#FFE27A" ${W}/><circle cx="0" cy="-6" r="3" fill="#E8637A"/></g>
+
+      <!-- polaroid + shelf + picture -->
+      <g transform="rotate(6 212 140)"><rect x="190" y="116" width="44" height="52" rx="3" fill="#fff" ${W}/><rect x="196" y="122" width="32" height="30" fill="#BFE8D6"/><path d="M212 146 C202 139 202 131 207 130 C210 129 212 132 212 134 C212 132 214 129 217 130 C222 131 222 139 212 146 Z" fill="#F2848C"/><circle cx="212" cy="114" r="3" fill="#E8637A" ${W}/></g>
+      <g transform="translate(252 112)"><rect x="0" y="44" width="116" height="10" rx="4" fill="#C98B5E" ${W}/><path d="M14 54 l6 12 M102 54 l-6 12" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/>
+        <path d="M10 44 L14 22 L34 22 L38 44 Z" fill="#E8637A" ${W}/><path d="M24 22 Q12 4 18 -4 Q26 6 24 22 Q28 0 40 0 Q36 16 24 22" fill="#6FBF73" ${W}/>
+        <circle cx="66" cy="27" r="16" fill="#FFF6E9" ${W}/><path d="M66 17 V27 L73 31" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="88" y="20" width="8" height="24" rx="2" fill="#85B7EB" ${W}/><rect x="96" y="24" width="8" height="20" rx="2" fill="#FFE27A" ${W}/><rect x="104" y="18" width="7" height="26" rx="2" fill="#AFA9EC" ${W} transform="rotate(8 108 44)"/></g>
+      <g transform="translate(268 200)"><rect width="72" height="58" rx="6" fill="#FFF6E9" ${W}/><rect x="6" y="6" width="60" height="46" rx="3" fill="#FFE7A0"/>
+        <ellipse cx="36" cy="34" rx="9" ry="7" fill="#C98B5E"/><circle cx="24" cy="24" r="4" fill="#C98B5E"/><circle cx="31" cy="18" r="4" fill="#C98B5E"/><circle cx="41" cy="18" r="4" fill="#C98B5E"/><circle cx="48" cy="24" r="4" fill="#C98B5E"/></g>
+
+      <!-- floor -->
+      ${planks}
+      <rect x="-4" y="380" width="408" height="12" rx="3" fill="#FFF6E9" ${W}/>
+      <polygon points="44,236 156,236 330,500 80,500" fill="url(#beam)"/>
+
+      <!-- floor lamp -->
+      ${lampOn ? '<circle cx="356" cy="196" r="78" fill="url(#glow)"/>' : ''}
+      <path d="M356 212 V388" stroke="#5b3a29" stroke-width="4"/><ellipse cx="356" cy="390" rx="18" ry="5" fill="#C98B5E" ${W}/>
+      <path d="M330 216 L382 216 L370 174 L342 174 Z" fill="${lampOn ? '#FFF0B8' : '#FFE7A0'}" ${W}/><path d="M334 206 H378" stroke="#F6C945" stroke-width="3"/>
+
+      <!-- rug -->
+      <ellipse cx="200" cy="456" rx="164" ry="34" fill="#BFE8D6" ${W}/>
+      <ellipse cx="200" cy="456" rx="136" ry="25" fill="#A8DEC6"/>
+      <ellipse cx="200" cy="456" rx="108" ry="17" fill="#BFE8D6"/>
+      <ellipse cx="200" cy="456" rx="80" ry="10" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8" opacity=".8"/>
+
+      <!-- dog bed with a toy bone -->
+      <g transform="translate(6 404)"><ellipse cx="48" cy="34" rx="50" ry="21" fill="#85B7EB" ${W}/><ellipse cx="48" cy="29" rx="38" ry="12" fill="#E6F1FB"/>
+        <path d="M34 28 q-6 -4 -2 -7 q3 -2 5 2 h14 q2 -4 5 -2 q4 3 -2 7 q6 4 2 7 q-3 2 -5 -2 h-14 q-2 4 -5 2 q-4 -3 2 -7 Z" fill="#fff" ${W} stroke-width="2"/>
+        <path d="M2 34 Q48 62 94 34" fill="none" stroke="#5b3a29" stroke-width="2.5" opacity=".35"/></g>
+
+      <!-- toy basket -->
+      <g transform="translate(300 352)"><circle cx="14" cy="6" r="11" fill="#D7E86A" ${W}/><path d="M5 0 Q14 6 5 13 M23 0 Q14 6 23 13" fill="none" stroke="#fff" stroke-width="2"/>
+        <path d="M30 6 q6 -14 14 -6" fill="none" stroke="#E8637A" stroke-width="5" stroke-linecap="round"/>
+        <path d="M0 10 L50 10 L45 38 L5 38 Z" fill="#D9A06B" ${W}/><path d="M4 20 H46 M6 29 H44" stroke="#B07A50" stroke-width="2.5"/><path d="M15 10 V38 M25 10 V38 M35 10 V38" stroke="#B07A50" stroke-width="2"/></g>
+
+      <!-- bowls -->
+      <g transform="translate(318 428)"><path d="M0 0 L44 0 L38 22 L6 22 Z" fill="#E8637A" ${W}/><ellipse cx="22" cy="0" rx="22" ry="5" fill="#C98B5E" ${W}/><path d="M12 12 h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
+      <g transform="translate(352 446)"><path d="M0 0 L36 0 L31 18 L5 18 Z" fill="#85B7EB" ${W}/><ellipse cx="18" cy="0" rx="18" ry="4.5" fill="#CFEFFF" ${W}/></g>
+    </svg>`;
   }
 
   function garden(hour) {

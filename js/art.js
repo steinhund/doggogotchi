@@ -143,7 +143,7 @@
     const stink = opt.dirty ? `<g class="stink" fill="none" stroke="#8fbf6a" stroke-width="3" stroke-linecap="round"><path d="M52 40 q-6 -8 0 -16 q6 -8 0 -16"/><path d="M150 36 q-6 -8 0 -16 q6 -8 0 -16"/></g>` : '';
 
     return `<svg viewBox="0 0 200 200" class="pet-svg" role="img" aria-label="${species}, ${mood}">` +
-      `<g class="p-all"><g transform="translate(100 195) scale(${g.bs}) translate(-100 -195)"><g class="p-body">${b}</g></g>` +
+      `<g class="p-all"><g transform="translate(100 195) scale(${g.bs}) translate(-100 -195)"><ellipse cx="100" cy="194" rx="${lie ? bw + 34 : bw + 10}" ry="7" fill="#5b3a29" opacity=".13"/><g class="p-body">${b}</g></g>` +
       `<g transform="translate(0 ${hdy})">${lie ? '' : acc}</g>` +
       `<g transform="translate(0 ${hdy}) translate(100 120) scale(${g.hs}) translate(-100 -120)${tilt}"><g class="p-head">${h}</g></g></g>` +
       stink + `</svg>`;
