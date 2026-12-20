@@ -21,7 +21,7 @@ You pick one at the start. Every pet shares the same body "rig" (head, body, leg
 
 | Pet | Look | Personality quirk (small gameplay flavour) |
 |---|---|---|
-| **English Cocker Spaniel** | Copper-red, long curly ears, curly topknot, feathered chest and legs, short merry tail | Cuddle bug: petting gives double fun and bond |
+| **English Cocker Spaniel** | Dark blue roan (slate grey ticked with black and white), black curly ears, curly topknot, feathered chest and legs, short merry tail | Cuddle bug: petting gives double fun and bond |
 | **Corgi** | Orange-white, huge ears, stubby legs, no tail (just a wiggle) | Gets hungry a bit faster, loves treats extra |
 | **Dachshund** | Long brown body, floppy ears | Gets cold or sleepy faster, loves a blanket |
 | **Golden Retriever** | Fluffy gold, feathered tail | Most playful: play fills Fun more, energy drains faster |
