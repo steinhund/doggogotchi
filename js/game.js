@@ -61,7 +61,7 @@
     const evs = G.events.splice(0);
     const p = pet();
     for (const e of new Set(evs)) {
-      if (e === 'accident') { S.sfx('sad'); say('Oops… sorry!', 3000); }
+      if (e === 'accident') { S.sfx('sad'); say('Oops… sorry!', 3000); if (!pet().flags.asleep) petAnim('anim-shiver', 600); }
       if (e === 'sick') toast(`${p.name} isn't feeling well. Some medicine 💊 will help.`);
       if (e === 'cured') { S.sfx('sparkle'); S.burst('sparkle', 50, 50, 8, 30); toast(`${p.name} feels all better! ✨`); }
       if (e === 'woke') { say('Good morning!', 3000); petAnim('anim-stretch', 900); }
@@ -108,7 +108,8 @@
       buddy: G.isBestBuddy(p),
       scarf: G.state.settings.scarf,
     };
-    const key = [p.species, p.stage, mood, opt.pose, opt.chubby, opt.dirty, opt.buddy, opt.scarf].join('|');
+    opt.blanket = opt.pose === 'lie' && p.flags.asleep;
+    const key = [p.species, p.stage, mood, opt.pose, opt.chubby, opt.dirty, opt.buddy, opt.scarf, opt.blanket].join('|');
     if (key !== ui.lastKey) {
       $('pet').innerHTML = G.art.build(p.species, p.stage, mood, opt);
       $('petWrap').dataset.mood = mood;
@@ -230,37 +231,75 @@
     ACTIONS[name]();
   }
 
+  // Point on the pet (in its 200x200 drawing) as % of the scene.
+  function petPt(x, y) {
+    const r = $('petWrap').getBoundingClientRect(), s = $('scene').getBoundingClientRect();
+    return [((r.left + (r.width * x) / 200 - s.left) / s.width) * 100, ((r.top + (r.height * y) / 200 - s.top) / s.height) * 100];
+  }
+  const MOUTH = () => petPt(100, pet().stage === 'baby' ? 118 : 108);
+  // Throw something from off-screen left into the pet's mouth.
+  function toss(html, size, ms = 700) {
+    const [mx, my] = MOUTH();
+    S.fx(html, 0, 0, { cls: 'fx-toss', size, life: ms + 100, vars: { x0: '4%', y0: '48%', x1: mx + '%', y1: my + '%', dur: ms + 'ms' } });
+  }
+
   async function feed(kind) {
     const p = pet(), s = p.stats, sp = G.SPECIES[p.species];
     if (kind === 'meal' && s.hunger >= 92) { say("I'm full!"); petAnim('anim-no', 700); return; }
     await run(async () => {
       const need = s.hunger < 60;
-      if (kind === 'meal') front(S.props.bowl(true), 'bowl');
-      else S.fx(S.props.treat(), 20, 30, { cls: 'fx-toss', size: 54 });
-      await wait(kind === 'meal' ? 350 : 700);
-      setMood('eat');
-      $('petWrap').classList.add('anim-eat');
-      S.sfx('eat');
-      S.burst('crumb', 50, 70, 5, 24, 'fx-crumb');
-      await wait(1500);
-      $('petWrap').classList.remove('anim-eat');
+      const w = $('petWrap');
       if (kind === 'meal') {
+        front(S.props.bowl(5), 'bowl slide');
+        S.sfx('whoosh');
+        setMood('wow');
+        await wait(550);
+        setMood('eat');
+        w.classList.add('anim-eat');
+        for (let n = 4; n >= 0; n--) {
+          S.sfx('crunch');
+          const [mx, my] = MOUTH();
+          S.burst('crumb', mx, my + 6, 2, 16, 'fx-crumb');
+          await wait(330);
+          front(S.props.bowl(n), 'bowl');
+        }
+        w.classList.remove('anim-eat');
         add('hunger', 40); add('bladder', 15);
-        front(S.props.bowl(false), 'bowl');
-        S.label('+40 🍖', 56, 40);
+        setMood('lick');
+        S.label('+40 🍖', 58, 38);
+        await wait(700);
       } else {
+        setMood('wow');
+        toss(S.props.treat(), 54);
+        S.sfx('whoosh');
+        await wait(560);
+        petAnim('anim-catch', 450);
+        await wait(160);
+        setMood('eat');
+        w.classList.add('anim-eat');
+        S.sfx('crunch');
+        const [mx, my] = MOUTH();
+        S.burst('crumb', mx, my + 6, 5, 22, 'fx-crumb');
+        await wait(700);
+        w.classList.remove('anim-eat');
         const t = G.now();
         p.treats = p.treats.filter((x) => t - x < 6 * G.HOUR).concat(t);
         add('hunger', 12); add('fun', Math.round(10 * (sp.treatFun || 1))); add('bladder', 5);
-        S.label('+fun 🦴', 56, 40);
+        setMood('lick');
+        S.label('+fun 🦴', 58, 38);
+        await wait(600);
         if (p.treats.length >= 4 && !G.isChubby(p)) {
           p.chubbyUntil = t + 6 * G.HOUR;
           toast(`${p.name} is a bit chubby from all those treats! (It wears off.)`);
         }
       }
       setMood('joy'); S.sfx('happy');
+      const [hx, hy] = petPt(100, 40);
+      S.burst('heart', hx, hy, 3, 16);
+      petAnim('anim-wiggle', 500);
       G.interact(p, need ? 1 : 0.3);
-      await wait(900);
+      await wait(700);
+      if (kind === 'meal') { front(S.props.bowl(0), 'bowl slide-out'); await wait(400); }
       front();
     });
   }
@@ -282,24 +321,32 @@
       let round = 0, caught = 0, finished = false;
       mini.innerHTML = `<div class="mini-hud"><span>${capy ? 'Pop the bubbles!' : 'Catch the ball!'} <b id="miniScore">0 / ${total}</b></span><button id="miniQuit">Done</button></div>`;
       mini.classList.add('on');
-      if (capy) { front(S.props.pool(), 'pool'); $('scene').classList.add('spa'); }
+      if (capy) {
+        front(S.props.pool(), 'pool');
+        $('scene').classList.add('spa');
+        S.sfx('splash');
+        const [cx, cy] = petPt(100, 170);
+        S.burst('drop', cx, cy, 6, 30, 'fx-splash');
+      }
+      setMood('wow');
       $('miniQuit').onclick = finish;
-      setTimeout(next, 500);
+      setTimeout(next, 600);
 
       function next() {
         if (finished) return;
         if (round >= total) return finish();
         round++;
+        setMood('wow');
         spawn();
       }
       function spawn() {
         const el = document.createElement('button');
         el.className = 'target ' + (capy ? 't-bubble' : 't-ball');
         el.setAttribute('aria-label', capy ? 'Bubble' : 'Ball');
-        el.innerHTML = capy ? S.props.bubble() : S.props.ball();
+        el.innerHTML = (capy ? S.props.bubble() : S.props.ball()) + '<i class="target-shadow"></i>';
         const x = 10 + Math.random() * 72;
         el.style.left = x + '%';
-        el.style.animationDuration = Math.max(1.2, 2.2 - round * 0.18) + 's';
+        el.style.animationDuration = Math.max(1.3, 2.3 - round * 0.18) + 's';
         let hit = false;
         el.addEventListener('pointerdown', (e) => {
           e.preventDefault();
@@ -312,16 +359,26 @@
           $('miniScore').textContent = `${caught} / ${total}`;
           const r = el.getBoundingClientRect(), sr = $('scene').getBoundingClientRect();
           const fy = ((r.top + r.height / 2 - sr.top) / sr.height) * 100;
-          S.burst(capy ? 'bubble' : 'sparkle', x + 4, fy, 4, 10);
+          if (capy) {
+            S.burst('drop', x + 3, fy, 6, 14, 'fx-splash');
+            S.burst('bubble', x + 3, fy, 3, 10);
+          } else {
+            S.burst('star', x + 3, fy, 4, 12);
+          }
+          S.label(['Nice!', 'Got it!', 'Wow!', 'Yay!'][caught % 4], x + 2, fy - 6);
           setMood('joy');
           $('petWrap').style.setProperty('--tx', (x - 46) * 1.2 + '%');
           petAnim(capy ? 'anim-bob' : 'anim-hop', 650);
-          setTimeout(() => { el.remove(); ui.override = null; render(); next(); }, 500);
+          setTimeout(() => { el.remove(); ui.override = null; render(); next(); }, 550);
         });
-        el.addEventListener('animationend', () => {
-          if (hit) return;
+        el.addEventListener('animationend', (e) => {
+          if (hit || e.target !== el) return;
           el.remove();
-          if (!finished) { S.label(capy ? 'floated away' : 'missed!', x, 72); next(); }
+          if (finished) return;
+          S.label(capy ? 'floated away' : 'missed!', x, 74);
+          setMood('meh');
+          petAnim('anim-no', 500);
+          setTimeout(() => { ui.override = null; next(); }, 450);
         });
         mini.appendChild(el);
       }
@@ -335,14 +392,17 @@
         const gain = Math.round((caught * 7 + 5) * (sp.playBoost || 1));
         add('fun', gain); add('energy', -(4 + round * 2)); add('hunger', -3);
         G.interact(p, round > 0 ? 1 : 0);
-        S.label(`+${gain} 🎾`, 50, 40);
+        S.label(`+${gain} 🎾`, 50, 38);
         setMood('joy'); S.sfx('happy');
-        if (round > 0) toast(caught === total ? 'Perfect game! 🏆' : `${caught} of ${total}. Good fun!`);
+        if (round > 0) {
+          if (caught === total) { S.confetti(36); S.sfx('grow'); petAnim('anim-spin', 900); }
+          toast(caught === total ? 'Perfect game! 🏆' : `${caught} of ${total}. Good fun!`);
+        }
         setTimeout(() => {
           $('scene').classList.remove('spa');
           front();
           resolve();
-        }, 1000);
+        }, 1100);
       }
     });
   }
@@ -351,23 +411,31 @@
     await run(async () => {
       const p = pet(), w = $('petWrap');
       const need = p.stats.bladder > 50;
+      setMood('wow');
+      say(need ? 'Finally! Outside!' : 'A walk? Yay!', 1200);
+      await petAnim('anim-jump', 450);
       $('scene').classList.add('fade');
       await wait(300);
       ui.outside = true; render();
       $('scene').classList.remove('fade');
-      await wait(300);
+      setMood('joy');
+      await wait(250);
       w.classList.add('walking');
       w.style.setProperty('--walk', '42%');
       await wait(1000);
       w.classList.remove('walking');
+      ui.override = null; setMood('meh');
+      await petAnim('anim-sniff', 900);
+      await petAnim('anim-squat', 900);
       setMood('joy');
-      S.burst('sparkle', 68, 66, 5, 16);
-      S.label('Ahh, relief!', 62, 44);
+      const [px, py] = petPt(100, 190);
+      S.burst('leaf', px - 6, py, 6, 14, 'fx-kick');
+      S.burst('sparkle', px, py - 20, 4, 16);
+      S.label('Ahh, relief!', px - 4, py - 46);
       S.sfx('sparkle');
       p.stats.bladder = 0; add('fun', 5);
       G.interact(p, need ? 1 : 0.3);
-      await wait(1100);
-      ui.override = null;
+      await wait(900);
       w.classList.add('walking');
       w.style.setProperty('--walk', '0%');
       await wait(1000);
@@ -387,45 +455,76 @@
     const poop = p.poops[i];
     p.poops.splice(i, 1);
     const el = $('poops').querySelector(`[data-id="${id}"]`);
-    if (el) { el.classList.add('gone'); setTimeout(() => el.remove(), 500); }
-    S.burst('sparkle', poop.x * 100 + 3, 86, 4, 10);
-    S.sfx('sparkle');
+    const sr = $('scene').getBoundingClientRect();
+    let px = poop.x * 100, py = 88;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      py = ((r.top + r.height / 2 - sr.top) / sr.height) * 100;
+      el.classList.add('scooped');
+      setTimeout(() => el.remove(), 900);
+    }
+    S.fx(S.props.pan(), px, py, { cls: 'fx-pan', w: 64, life: 1000 });
+    S.sfx('whoosh');
+    setTimeout(() => { S.burst('sparkle', px, py - 4, 5, 12); S.sfx('ding'); }, 450);
     add('hygiene', 5);
     G.interact(p, 0.5);
-    if (!p.poops.length) say('Thank you!');
+    if (!p.poops.length) setTimeout(() => { say('Thank you!'); petAnim('anim-wiggle', 500); }, 500);
     render(); G.save();
   }
 
   async function scoopAll() {
     const ids = pet().poops.map((x) => x.id);
     if (!ids.length) { say('All tidy already!'); return; }
-    for (const id of ids) { scoop(id); await wait(250); }
+    for (const id of ids) { scoop(id); await wait(450); }
   }
 
   async function bath() {
     await run(async () => {
       const p = pet();
       const need = p.stats.hygiene < 60;
-      front(S.props.tub(), 'tub');
+      front(S.props.tub(), 'tub slide-up');
+      S.sfx('splash');
+      await wait(350);
       $('scene').classList.add('in-tub');
+      const [cx, cy] = petPt(100, 160);
+      S.burst('drop', cx, cy, 6, 30, 'fx-splash');
+      setMood('wow');
       await wait(400);
+      // scrub-a-dub
       setMood('joy');
-      for (let i = 0; i < 14; i++) {
-        S.fx('bubble', 28 + Math.random() * 44, 50 + Math.random() * 18, { cls: 'fx-bubble', delay: i * 0.12, size: 16 + Math.random() * 16 });
-        if (i % 4 === 0) setTimeout(() => S.sfx('pop'), i * 120);
+      const [bx, by] = petPt(100, 135);
+      S.fx(S.props.sponge(), bx, by, { cls: 'fx-scrub', w: 56, life: 2000 });
+      const [hx, hy] = petPt(100, 44);
+      const foam = S.fx(S.props.foam(), hx, hy, { cls: 'fx-foam', w: 90, life: 3400 });
+      for (let i = 0; i < 16; i++) {
+        S.fx('bubble', 24 + Math.random() * 52, 46 + Math.random() * 22, { cls: 'fx-bubble', delay: i * 0.11, size: 14 + Math.random() * 18 });
+        if (i % 4 === 0) setTimeout(() => S.sfx('pop'), i * 110);
       }
-      await wait(2000);
-      front();
-      $('scene').classList.remove('in-tub');
-      p.stats.hygiene = 100;
-      render();
-      S.burst('drop', 50, 52, 8, 40, 'fx-splash');
-      await petAnim('anim-shake', 800);
-      S.burst('sparkle', 50, 45, 5, 30);
-      S.label('Squeaky clean!', 50, 36);
-      S.sfx('sparkle');
-      G.interact(p, need ? 1 : 0.3);
+      await wait(1900);
+      // rinse
+      setMood('lick');
+      for (let i = 0; i < 18; i++) S.fx('drop', 30 + Math.random() * 40, 2 + Math.random() * 10, { cls: 'fx-rain', size: 12, delay: i * 0.05 });
+      S.sfx('splash');
       await wait(700);
+      foam.classList.add('fx-fade');
+      p.stats.hygiene = 100;
+      front(S.props.tub(), 'tub slide-down');
+      $('scene').classList.remove('in-tub');
+      render();
+      await wait(350);
+      front();
+      setMood('meh');
+      S.burst('drop', 50, 52, 10, 44, 'fx-splash');
+      S.sfx('splash');
+      await petAnim('anim-shake', 800);
+      setMood('joy');
+      const [sx, sy] = petPt(70, 60);
+      S.fx('star', sx, sy, { cls: 'fx-ding', size: 30 });
+      S.burst('sparkle', 50, 45, 6, 34);
+      S.label('Squeaky clean!', 50, 34);
+      S.sfx('ding');
+      G.interact(p, need ? 1 : 0.3);
+      await wait(800);
     });
   }
 
@@ -434,17 +533,32 @@
     if (!p.flags.asleep) {
       await run(async () => {
         setMood('sleepy');
-        await petAnim('anim-yawn', 800);
+        S.sfx('yawn');
+        await petAnim('anim-yawn', 900);
+        S.fx('<span class="fx-z">z</span>', ...petPt(140, 50), { cls: 'fx-zz' });
+        await wait(300);
         G.fallAsleep(p);
+        ui.pose = 'lie';
+        setMood('asleep');
         G.interact(p, p.stats.energy < 60 ? 1 : 0.3);
+        await wait(700);
       });
     } else {
       await run(async () => {
         G.wakeUp(p);
         p.lastInteractionAt = G.now();
+        $('scene').classList.add('sunrise');
+        setMood('sleepy');
+        await wait(300);
+        S.sfx('yawn');
+        await petAnim('anim-stretch', 1000);
         setMood('joy');
-        await petAnim('anim-stretch', 900);
+        const [hx, hy] = petPt(100, 30);
+        S.burst('sparkle', hx, hy, 5, 26);
+        S.sfx('happy');
         say(G.isNight(G.now(), G.state.settings) ? 'Is it morning yet?' : 'Good morning!');
+        await petAnim('anim-wiggle', 500);
+        $('scene').classList.remove('sunrise');
       });
     }
   }
@@ -452,13 +566,20 @@
   async function doMedicine() {
     await run(async () => {
       const p = pet();
-      S.fx(S.props.pill(), 20, 30, { cls: 'fx-toss', size: 44 });
+      const [mx, my] = MOUTH();
+      setMood('sick');
+      S.fx(S.props.spoon(), mx, my, { cls: 'fx-spoon', w: 78, life: 1500 });
+      S.sfx('whoosh');
       await wait(700);
-      setMood('yuck'); S.sfx('sad');
-      await petAnim('anim-shake', 700);
+      setMood('yuck'); S.sfx('yuck');
+      await petAnim('anim-shiver', 800);
       p.flags.medicine = true;
+      const [cx, cy] = petPt(100, 120);
+      S.rings(cx, cy, '#9FE1CB', 3);
+      S.burst('sparkle', cx, cy - 10, 6, 34);
+      S.sfx('sparkle');
+      await wait(500);
       setMood('joy');
-      S.burst('sparkle', 50, 45, 6, 30);
       say('Yuck! …thank you.', 3000);
       toast('Now let them rest a little 💤');
       G.interact(p, 1);
@@ -469,15 +590,30 @@
   function onPetTap(e) {
     if (ui.busy || !G.state) return;
     const p = pet();
-    const r = $('scene').getBoundingClientRect();
+    const r = $('scene').getBoundingClientRect(), wr = $('petWrap').getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
-    if (p.flags.asleep) { say('Zzz… five more minutes…', 2000); return; }
-    S.burst('heart', x, y - 4, 3, 10);
-    S.sfx('tap');
+    if (p.flags.asleep) {
+      S.fx('<span class="fx-z">z</span>', x, y, { cls: 'fx-zz' });
+      say('Zzz… five more minutes…', 2000);
+      return;
+    }
+    const now = Date.now();
+    ui.tapStreak = now - (ui.lastTapAt || 0) < 900 ? (ui.tapStreak || 0) + 1 : 1;
+    ui.lastTapAt = now;
+    if (ui.tapStreak % 5 === 0) {
+      S.fx('bigheart', x, y - 6, { cls: 'fx-bigheart', size: 64 });
+      S.burst('heart', x, y - 4, 6, 26);
+      S.sfx('happy');
+    } else {
+      S.burst('heart', x, y - 4, 3, 10);
+      S.sfx('tap');
+    }
     setMood('joy');
     clearTimeout(ui.joyT);
     ui.joyT = setTimeout(() => { if (!ui.busy) { ui.override = null; render(); } }, 900);
-    petAnim('anim-wiggle', 500);
+    const side = e.clientX < wr.left + wr.width / 2 ? -1 : 1;
+    $('petWrap').style.setProperty('--lean', side * 7 + 'deg');
+    petAnim('anim-lean', 600);
     const t = G.now();
     if (t - ui.lastPetTap > 1500) { add('fun', 3); G.interact(p, 0.5); }
     ui.lastPetTap = t;
@@ -487,14 +623,22 @@
     await run(async () => {
       const p = pet();
       S.sfx('grow');
+      const w = $('petWrap');
+      const rays = document.createElement('div');
+      rays.className = 'rays';
+      w.prepend(rays);
       $('scene').classList.add('flash');
-      S.burst('sparkle', 50, 45, 14, 60);
-      setMood('joy');
+      setMood('wow');
+      await wait(500);
       ui.lastKey = '';
-      render();
-      await petAnim('anim-jump', 900);
+      setMood('joy');
+      S.confetti(50);
+      S.burst('star', 50, 40, 8, 60);
+      await petAnim('anim-spin', 1000);
       toast(`🎉 ${p.name} grew up! Now a ${G.STAGES[p.stage]}.`, 4500);
-      await wait(800);
+      await petAnim('anim-jump', 900);
+      await wait(600);
+      rays.remove();
       $('scene').classList.remove('flash');
     });
   }

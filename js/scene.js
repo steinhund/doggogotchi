@@ -194,10 +194,19 @@
   }
 
   const props = {
-    bowl: (food) => `<svg viewBox="0 0 120 60" class="prop prop-bowl"><ellipse cx="60" cy="18" rx="46" ry="12" fill="${food ? '#C98B5E' : '#F9E1C8'}" ${O}/>${food ? '<circle cx="44" cy="14" r="7" fill="#B06E3A" stroke="#5b3a29" stroke-width="2"/><circle cx="60" cy="10" r="7" fill="#C27B45" stroke="#5b3a29" stroke-width="2"/><circle cx="76" cy="14" r="7" fill="#B06E3A" stroke="#5b3a29" stroke-width="2"/>' : ''}<path d="M14 18 L24 52 L96 52 L106 18" fill="#E8637A" ${O}/><path d="M30 36 h60" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`,
+    bowl: (food) => {
+      const n = food === true ? 5 : food === false ? 0 : food;
+      const k = [[40, 16, '#B06E3A'], [80, 16, '#B06E3A'], [60, 14, '#C27B45'], [50, 8, '#C27B45'], [70, 8, '#B06E3A']].slice(0, n)
+        .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}" stroke="#5b3a29" stroke-width="2"/><circle cx="${x - 2}" cy="${y - 2}" r="2" fill="#E0A26E"/>`).join('');
+      return `<svg viewBox="0 0 120 60" class="prop prop-bowl"><ellipse cx="60" cy="18" rx="46" ry="12" fill="${n ? '#C98B5E' : '#F9E1C8'}" ${O}/>${k}<path d="M14 18 L24 52 L96 52 L106 18" fill="#E8637A" ${O}/><path d="M30 36 h60" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M52 44 q4 -6 8 0 q4 -6 8 0 q-8 8 -8 8 q0 0 -8 -8 Z" fill="#fff" opacity=".8"/></svg>`;
+    },
     treat: () => `<svg viewBox="0 0 60 30" class="prop"><path d="M14 8 q-10 -6 -10 4 q-6 6 4 10 q2 8 10 2 h24 q8 6 10 -2 q10 -4 4 -10 q0 -10 -10 -4 Z" fill="#E9B65C" ${O}/></svg>`,
     tub: () => `<svg viewBox="0 0 220 90" class="prop prop-tub"><path d="M6 18 H214 Q210 74 160 80 H60 Q10 74 6 18 Z" fill="#fff" ${O}/><ellipse cx="110" cy="18" rx="104" ry="10" fill="#B5D4F4" ${O}/><g fill="#fff" ${O} stroke-width="2"><circle cx="40" cy="12" r="12"/><circle cx="64" cy="8" r="10"/><circle cx="150" cy="10" r="12"/><circle cx="176" cy="12" r="9"/><circle cx="96" cy="6" r="8"/></g><path d="M50 80 l-6 10 M170 80 l6 10" ${O}/></svg>`,
     pool: () => `<svg viewBox="0 0 240 80" class="prop prop-pool"><ellipse cx="120" cy="34" rx="116" ry="30" fill="#9FE1CB" ${O}/><ellipse cx="120" cy="30" rx="96" ry="18" fill="#C6F0E0"/><g fill="#B8B2A8" ${O} stroke-width="2.5"><ellipse cx="14" cy="44" rx="16" ry="12"/><ellipse cx="226" cy="44" rx="16" ry="12"/><ellipse cx="60" cy="62" rx="18" ry="11"/><ellipse cx="180" cy="62" rx="18" ry="11"/><ellipse cx="120" cy="68" rx="20" ry="10"/></g></svg>`,
+    sponge: () => `<svg viewBox="0 0 60 40"><rect x="4" y="8" width="52" height="26" rx="9" fill="#FFE27A" ${O}/><path d="M6 16 H54" stroke="#9FD8C0" stroke-width="7"/><circle cx="18" cy="26" r="2.5" fill="#F6C945"/><circle cx="34" cy="28" r="2" fill="#F6C945"/><circle cx="44" cy="24" r="2.5" fill="#F6C945"/></svg>`,
+    spoon: () => `<svg viewBox="0 0 90 40"><path d="M36 20 L88 16" stroke="#C9CFE3" stroke-width="7" stroke-linecap="round"/><path d="M36 20 L88 16" ${O} stroke-width="1.5" fill="none" opacity=".4"/><ellipse cx="22" cy="20" rx="20" ry="13" fill="#E6EAF5" ${O}/><ellipse cx="22" cy="19" rx="14" ry="8" fill="#F28CB1"/><ellipse cx="17" cy="16" rx="4" ry="2" fill="#fff" opacity=".7"/></svg>`,
+    pan: () => `<svg viewBox="0 0 80 60"><path d="M50 30 L78 4" stroke="#B07A50" stroke-width="7" stroke-linecap="round"/><path d="M4 22 L44 22 L48 54 L8 54 Z" fill="#85B7EB" ${O}/><path d="M10 30 H44" stroke="#fff" stroke-width="3" opacity=".6"/></svg>`,
+    foam: () => `<svg viewBox="0 0 80 40"><g fill="#fff" stroke="#85B7EB" stroke-width="2.5"><circle cx="16" cy="26" r="12"/><circle cx="36" cy="18" r="15"/><circle cx="58" cy="24" r="13"/><circle cx="46" cy="30" r="10"/><circle cx="26" cy="32" r="8"/></g><circle cx="32" cy="12" r="4" fill="#E6F1FB"/></svg>`,
     pill: () => `<svg viewBox="0 0 50 26" class="prop"><rect x="3" y="3" width="44" height="20" rx="10" fill="#fff" ${O}/><path d="M25 3 h12 a10 10 0 0 1 0 20 h-12 Z" fill="#85B7EB" ${O}/></svg>`,
     poop: () => `<svg viewBox="0 0 60 52" class="poop-svg"><path d="M8 46 Q2 46 4 38 Q6 32 14 32 Q10 24 18 20 Q20 12 30 6 Q32 14 40 18 Q48 22 44 30 Q54 32 54 40 Q54 46 48 46 Z" fill="#A0703F" ${O}/><circle cx="23" cy="34" r="3" fill="#3a2418"/><circle cx="36" cy="34" r="3" fill="#3a2418"/><path d="M25 40 q4 3 8 0" fill="none" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/></svg>`,
     ball: () => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#D7E86A" ${O}/><path d="M6 12 Q20 20 6 30 M34 10 Q20 20 34 30" fill="none" stroke="#fff" stroke-width="3"/></svg>`,
@@ -209,6 +218,9 @@
     sparkle: '<svg viewBox="0 0 24 24"><path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" fill="#FFE27A" stroke="#5b3a29" stroke-width="1.5" stroke-linejoin="round"/></svg>',
     bubble: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff" fill-opacity=".85" stroke="#85B7EB" stroke-width="2"/><path d="M7 9 q2 -3 5 -3" fill="none" stroke="#B5D4F4" stroke-width="2" stroke-linecap="round"/></svg>',
     drop: '<svg viewBox="0 0 24 24"><path d="M12 2 Q20 12 20 16 a8 8 0 0 1 -16 0 Q4 12 12 2 Z" fill="#B5D4F4" stroke="#3a6ea5" stroke-width="1.5"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24"><path d="M4 20 Q4 6 20 4 Q20 18 4 20 Z" fill="#7FCB84" stroke="#5b3a29" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 19 L15 9" stroke="#5b3a29" stroke-width="1.2"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><path d="M12 2 L14.8 8.6 L22 9.2 L16.5 13.9 L18.2 21 L12 17.2 L5.8 21 L7.5 13.9 L2 9.2 L9.2 8.6 Z" fill="#FFE27A" stroke="#5b3a29" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    bigheart: '<svg viewBox="0 0 24 24"><path d="M12 21 C4 15 2 11 2 8 a5 5 0 0 1 10 -1 a5 5 0 0 1 10 1 c0 3 -2 7 -10 13 Z" fill="#E8637A" stroke="#5b3a29" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="7.5" cy="8" rx="2" ry="1.3" fill="#fff" opacity=".7"/></svg>',
     crumb: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="#C27B45" stroke="#5b3a29" stroke-width="1.5"/></svg>',
     note: '<svg viewBox="0 0 24 24"><path d="M9 18 V5 L19 3 V16" fill="none" stroke="#7F77DD" stroke-width="2.5" stroke-linecap="round"/><circle cx="7" cy="18" r="3" fill="#7F77DD"/><circle cx="17" cy="16" r="3" fill="#7F77DD"/></svg>',
   };
@@ -225,8 +237,10 @@
     if (opt.size) el.style.width = el.style.height = opt.size + 'px';
     if (opt.delay) el.style.animationDelay = opt.delay + 's';
     if (opt.dx != null) el.style.setProperty('--dx', opt.dx + 'px');
+    if (opt.vars) for (const [k, v] of Object.entries(opt.vars)) el.style.setProperty('--' + k, v);
+    if (opt.w) { el.style.width = opt.w + 'px'; el.style.height = 'auto'; }
     fxLayer.appendChild(el);
-    setTimeout(() => el.remove(), 2600 + (opt.delay || 0) * 1000);
+    setTimeout(() => el.remove(), (opt.life || 2600) + (opt.delay || 0) * 1000);
     return el;
   }
   function burst(name, x, y, n = 5, spread = 14, cls) {
@@ -234,6 +248,18 @@
       fx(name, x + (Math.random() - 0.5) * spread, y + (Math.random() - 0.5) * spread * 0.6,
         { delay: i * 0.08, dx: (Math.random() - 0.5) * 60, cls });
     }
+  }
+  const CONFETTI = ['#E8637A', '#F6C945', '#5DCAA5', '#85B7EB', '#AFA9EC', '#F4A6B4'];
+  function confetti(n = 40) {
+    for (let i = 0; i < n; i++) {
+      const c = CONFETTI[i % CONFETTI.length];
+      const shape = i % 3 === 0 ? `<i style="display:block;width:100%;height:100%;border-radius:50%;background:${c}"></i>` : `<i style="display:block;width:100%;height:60%;background:${c};border-radius:2px"></i>`;
+      fx(shape, Math.random() * 100, -4, { cls: 'fx-confetti', size: 8 + Math.random() * 6, delay: Math.random() * 0.8, dx: (Math.random() - 0.5) * 120, life: 3200,
+        vars: { dur: (1.8 + Math.random() * 1.2).toFixed(2) + 's', rot: Math.round(360 + Math.random() * 720) + 'deg' } });
+    }
+  }
+  function rings(x, y, color = '#9FE1CB', n = 3) {
+    for (let i = 0; i < n; i++) fx(`<i style="display:block;width:100%;height:100%;border-radius:50%;border:4px solid ${color}"></i>`, x, y, { cls: 'fx-ring', size: 60, delay: i * 0.25 });
   }
   function label(text, x, y) {
     const el = fx(`<span class="fx-label">${text}</span>`, x, y, { cls: 'fx-up fx-text' });
@@ -246,6 +272,8 @@
     tap: [[660, 0.06]], pop: [[880, 0.05], [1320, 0.05]], eat: [[330, 0.07], [0, 0.05], [330, 0.07], [0, 0.05], [392, 0.08]],
     happy: [[523, 0.08], [659, 0.08], [784, 0.12]], sad: [[392, 0.12], [330, 0.18]], sparkle: [[1047, 0.06], [1319, 0.06], [1568, 0.1]],
     grow: [[523, 0.1], [659, 0.1], [784, 0.1], [1047, 0.25]], snore: [[180, 0.3]],
+    crunch: [[220, 0.04], [0, 0.04], [260, 0.04], [0, 0.05], [240, 0.04]], whoosh: [[600, 0.05], [500, 0.05], [400, 0.06]], splash: [[900, 0.04], [700, 0.04], [1100, 0.05], [800, 0.06]],
+    yawn: [[330, 0.15], [262, 0.3]], ding: [[1568, 0.08], [2093, 0.2]], yuck: [[200, 0.12], [170, 0.18]],
   };
   function sfx(name) {
     if (!G.state || !G.state.settings.sound) return;
@@ -267,5 +295,5 @@
     } catch (e) { /* audio not available */ }
   }
 
-  G.scene = { room, garden, props, icons, fx, burst, label, sfx };
+  G.scene = { room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
 })();

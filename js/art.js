@@ -73,7 +73,8 @@
     const open = () => `<g class="blink">${eye(L)}${eye(R)}${s.capy ? '' : lashes(L, -1) + lashes(R, 1)}</g>` + (s.capy ? lid(L) + lid(R) : '');
 
     if (mood === 'happy' || mood === 'meh' || mood === 'sad') o += open();
-    if (mood === 'joy' || mood === 'eat') o += caret(L) + caret(R);
+    if (mood === 'joy' || mood === 'eat' || mood === 'lick') o += caret(L) + caret(R);
+    if (mood === 'wow') o += eye(L) + eye(R) + `<circle cx="${L - r * 0.4}" cy="${ey - r * 0.5}" r="${r * 0.2}" fill="#fff"/><circle cx="${R - r * 0.4}" cy="${ey - r * 0.5}" r="${r * 0.2}" fill="#fff"/>`;
     if (mood === 'asleep') o += closed(L) + closed(R);
     if (mood === 'sleepy' || mood === 'sick') o += eye(L) + eye(R) + lid(L, 1) + lid(R, 1);
     if (mood === 'yuck') o += `<path d="M${L - 7} ${ey - 4} L${L + 6} ${ey} L${L - 7} ${ey + 4}" fill="none" ${O}/><path d="M${R + 7} ${ey - 4} L${R - 6} ${ey} L${R + 7} ${ey + 4}" fill="none" ${O}/>`;
@@ -88,6 +89,8 @@
     if (mood === 'happy') o += (s.capy ? '' : `<path d="M95 ${my + 3} Q100 ${my + 15} 105 ${my + 3} Z" fill="#F2848C" ${O}/><path d="M100 ${my + 4} V${my + 9}" stroke="#D9606C" stroke-width="1.5" stroke-linecap="round"/>`) + `<path d="M90 ${my} Q95 ${my + 7} 100 ${my} Q105 ${my + 7} 110 ${my}" fill="none" ${O}/>`;
     if (mood === 'joy') o += `<path d="M88 ${my} Q100 ${my + 22} 112 ${my} Z" fill="#7a2e2e" ${O}/><path d="M94 ${my + 9} Q100 ${my + 18} 106 ${my + 9} Q100 ${my + 6} 94 ${my + 9} Z" fill="#F2848C"/>`;
     if (mood === 'meh') o += `<path d="M93 ${my + 5} L107 ${my + 5}" ${O}/>`;
+    if (mood === 'lick') o += `<path d="M101 ${my + 2} Q104 ${my + 16} 113 ${my + 9} Q111 ${my + 3} 106 ${my + 2} Z" fill="#F2848C" ${O}/><path d="M90 ${my} Q95 ${my + 6} 100 ${my} Q105 ${my + 6} 110 ${my}" fill="none" ${O}/>`;
+    if (mood === 'wow') o += `<ellipse cx="100" cy="${my + 6}" rx="5" ry="6" fill="#7a2e2e" ${O}/>`;
     if (mood === 'sad') o += `<path d="M92 ${my + 8} Q100 ${my + 1} 108 ${my + 8}" fill="none" ${O}/>`;
     if (mood === 'sleepy') o += `<ellipse cx="100" cy="${my + 5}" rx="4" ry="5" fill="#7a2e2e" ${O}/>`;
     if (mood === 'asleep') o += `<path d="M95 ${my + 4} Q100 ${my + 8} 105 ${my + 4}" fill="none" ${O}/>`;
@@ -138,6 +141,11 @@
       b += `<ellipse cx="100" cy="164" rx="${lw * 0.8}" ry="10" fill="${s.light}" opacity=".55"/>`;
       b += `<ellipse cx="100" cy="182" rx="${lw * 0.55}" ry="10" fill="${s.cream}" opacity=".7"/>`;
       if (s.capy) b += furMarks([[60, 168], [140, 170], [78, 160], [124, 158]], s.shade);
+      if (opt.blanket) {
+        b += `<g class="blanket"><path d="M${100 - lw + 14} 166 Q100 140 ${100 + lw - 2} 162 Q${100 + lw + 8} 178 ${100 + lw - 4} 190 Q100 200 ${100 - lw + 10} 190 Q${100 - lw + 2} 178 ${100 - lw + 14} 166 Z" fill="#AFA9EC" ${O}/>` +
+          `<path d="M${100 - lw + 12} 182 Q100 192 ${100 + lw - 4} 182" stroke="#fff" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round" fill="none" opacity=".8"/>` +
+          [[100 - lw * 0.45, 166], [100 + lw * 0.1, 158], [100 + lw * 0.6, 170], [100 - lw * 0.05, 176]].map(([x, y]) => `<path d="M${x} ${y - 5} l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z" fill="#FFE27A"/>`).join('') + `</g>`;
+      }
       b += mir(`<ellipse cx="74" cy="192" rx="15" ry="8" fill="${F}" ${O}/>` + paw(66, 193, 8, 5.5, s.paw || s.cream));
     }
     if (opt.dirty) {
@@ -183,6 +191,7 @@
       h += `<path d="M92 91 Q100 86 108 91 Q108 97 100 99.5 Q92 97 92 91 Z" fill="#2e1c12"/><ellipse cx="97" cy="91" rx="3" ry="1.6" fill="#fff" opacity=".75"/><path d="M100 99.5 V102" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
     }
     h += face(s, stage, mood) + (s.front ? mir(s.front) : '');
+    if (opt.blanket && !s.capy) h += `<g class="nightcap"><path d="M64 50 Q92 14 134 42 Q152 40 164 62 Q148 54 134 50 Q100 40 64 50 Z" fill="#85B7EB" ${O}/><path d="M84 34 Q96 30 110 34 M118 40 Q128 42 136 48" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M60 52 Q98 36 138 52" stroke="#5b3a29" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M60 52 Q98 36 138 52" stroke="#FFF6E9" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="165" cy="64" r="8" fill="#fff" ${O}/></g>`;
     if (s.capy && stage !== 'baby') h += `<circle cx="100" cy="36" r="12" fill="#F6C945" ${O}/><circle cx="96" cy="32" r="3" fill="#FFE98F"/><path d="M100 24 Q108 15 115 21 Q107 26 100 24 Z" fill="#7BBF6A" ${O}/>`;
     if (opt.buddy) h += crown(s.capy);
 
