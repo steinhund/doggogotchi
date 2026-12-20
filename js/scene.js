@@ -108,16 +108,89 @@
   function garden(hour) {
     const sky = skyColor(hour);
     const night = sky === '#2B2F5C';
+    const golden = (hour >= 6 && hour < 8) || (hour >= 18 && hour < 20);
+    const c = (day, nite) => (night ? nite : day);
+    const W = 'stroke="#5b3a29" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+
+    const skyArt = night
+      ? `${[[30, 60, 1.6], [90, 40, 1.2], [150, 80, 1.8], [210, 50, 1.3], [260, 100, 1.5], [370, 60, 1.6], [60, 140, 1.3], [180, 160, 1.6], [380, 180, 1.2], [120, 220, 1.4]].map(([x, y, r]) => `<circle class="tw" cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}
+         <circle cx="316" cy="120" r="22" fill="#FFF3C4"/><circle cx="306" cy="113" r="20" fill="${sky}"/>`
+      : `${golden ? '<rect y="230" width="400" height="110" fill="#FFC9A3" opacity=".55"/><circle cx="316" cy="250" r="26" fill="#FF9F6B"/>' : '<circle cx="316" cy="116" r="28" fill="#FFE27A"/><circle cx="316" cy="116" r="38" fill="#FFE27A" opacity=".3"/>'}
+         <g class="drift"><ellipse cx="90" cy="112" rx="34" ry="12" fill="#fff"/><ellipse cx="104" cy="102" rx="18" ry="12" fill="#fff"/></g>
+         <g class="drift d2"><ellipse cx="226" cy="166" rx="26" ry="9" fill="#fff"/><ellipse cx="236" cy="159" rx="13" ry="9" fill="#fff"/></g>
+         <path d="M150 86 q6 -6 12 0 q6 -6 12 0 M184 104 q5 -5 10 0 q5 -5 10 0" fill="none" stroke="#5b3a29" stroke-width="2" stroke-linecap="round"/>`;
+
+    const fence = [...Array(13)].map((_, i) => { const x = i * 34 - 6; return `<path d="M${x} 388 V346 L${x + 10} 334 L${x + 20} 346 V388 Z" fill="${c('#FFF6E9', '#C9CFE3')}" ${W}/>`; }).join('');
+
+    const tulip = (x, y, col) => `<path d="M${x} ${y} V${y - 18}" stroke="#4E9A55" stroke-width="3"/><path d="M${x} ${y - 6} q-8 -2 -9 -10" fill="none" stroke="#4E9A55" stroke-width="3" stroke-linecap="round"/><path d="M${x - 7} ${y - 26} L${x - 7} ${y - 16} Q${x} ${y - 11} ${x + 7} ${y - 16} L${x + 7} ${y - 26} L${x + 3.5} ${y - 21} L${x} ${y - 27} L${x - 3.5} ${y - 21} Z" fill="${col}" ${W} stroke-width="2"/>`;
+    const daisy = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 V14" stroke="#4E9A55" stroke-width="3"/>${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-7" rx="3.5" ry="6" fill="#fff" stroke="#5b3a29" stroke-width="1.5" transform="rotate(${a})"/>`).join('')}<circle r="4" fill="#F6C945" stroke="#5b3a29" stroke-width="1.5"/></g>`;
+    const tuft = (x, y) => `<path d="M${x} ${y} l3 -9 l3 9 l3 -7 l2 7" fill="none" stroke="${c('#7FBF6A', '#3f7a4d')}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const butterfly = (x, y, col, cls) => `<g class="flutter ${cls}" transform="translate(${x} ${y})"><g class="wings"><ellipse cx="-6" cy="-3" rx="6" ry="8" fill="${col}" stroke="#5b3a29" stroke-width="1.5"/><ellipse cx="6" cy="-3" rx="6" ry="8" fill="${col}" stroke="#5b3a29" stroke-width="1.5"/><ellipse cx="-5" cy="6" rx="4" ry="5" fill="${col}" stroke="#5b3a29" stroke-width="1.5"/><ellipse cx="5" cy="6" rx="4" ry="5" fill="${col}" stroke="#5b3a29" stroke-width="1.5"/></g><path d="M0 -8 V10" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/></g>`;
+
     return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" class="bg-svg">
-      <rect width="400" height="500" fill="${sky}"/><g transform="translate(0 100)">
-      ${night ? '<circle cx="320" cy="70" r="18" fill="#FFF3C4"/>' : '<circle cx="320" cy="70" r="22" fill="#FFE27A"/><ellipse cx="110" cy="80" rx="34" ry="12" fill="#fff"/><ellipse cx="240" cy="120" rx="26" ry="9" fill="#fff"/>'}
-      <path d="M0 260 Q100 200 200 250 Q300 205 400 250 V400 H0 Z" fill="${night ? '#4b7a5a' : '#9BD48A'}"/>
-      <path d="M0 290 H400 V400 H0 Z" fill="${night ? '#5e9468' : '#B6E3A0'}"/><path d="M0 290 H400" ${O}/>
-      <g ${O} fill="#F6E7CF">${[20, 70, 120, 170, 220].map((x) => `<rect x="${x}" y="240" width="16" height="56" rx="3"/>`).join('')}<rect x="10" y="254" width="236" height="9" rx="3"/></g>
-      <g transform="translate(300 160)"><rect x="18" y="60" width="22" height="80" rx="6" fill="#B07A50" ${O}/><circle cx="29" cy="40" r="46" fill="#6FBF73" ${O}/><circle cx="12" cy="30" r="5" fill="#E8637A"/><circle cx="44" cy="52" r="5" fill="#E8637A"/></g>
-      <g transform="translate(226 262)"><ellipse cx="30" cy="28" rx="40" ry="26" fill="#5FAF6A" ${O}/><ellipse cx="14" cy="20" rx="12" ry="9" fill="#7FCB84"/></g>
-      ${[40, 130, 190, 280, 360].map((x) => `<path d="M${x} 330 l4 -10 l4 10" fill="none" stroke="#7FBF6A" stroke-width="3" stroke-linecap="round"/>`).join('')}
-    </g></svg>`;
+      <rect width="400" height="500" fill="${sky}"/>${skyArt}
+
+      <!-- hills -->
+      <path d="M0 300 Q70 252 150 290 Q230 240 310 284 Q360 262 400 278 V420 H0 Z" fill="${c('#BCE5AB', '#3d6650')}"/>
+      ${[[60, 276], [96, 284], [250, 268], [372, 272]].map(([x, y]) => `<path d="M${x} ${y + 12} V${y}" stroke="${c('#8a6a4a', '#2f3f39')}" stroke-width="2"/><circle cx="${x}" cy="${y - 4}" r="7" fill="${c('#86C98A', '#335a45')}"/>`).join('')}
+      <path d="M0 340 Q120 304 240 334 Q330 312 400 328 V500 H0 Z" fill="${c('#9BD48A', '#4b7a5a')}"/>
+
+      <!-- fence -->
+      <rect x="-4" y="352" width="408" height="8" rx="3" fill="${c('#FFF6E9', '#C9CFE3')}" ${W}/>
+      <rect x="-4" y="372" width="408" height="8" rx="3" fill="${c('#FFF6E9', '#C9CFE3')}" ${W}/>
+      ${fence}
+      ${[[150, '#E8637A'], [176, '#F6C945'], [254, '#AFA9EC'], [280, '#E8637A']].map(([x, col]) => tulip(x, 392, col)).join('')}
+
+      <!-- lawn -->
+      <path d="M0 386 Q100 378 200 386 Q300 394 400 384 V500 H0 Z" fill="${c('#B6E3A0', '#5e9468')}"/>
+      <path d="M0 386 Q100 378 200 386 Q300 394 400 384" fill="none" stroke="#5b3a29" stroke-width="3"/>
+      <path d="M-10 430 Q200 410 410 432 L410 452 Q200 432 -10 452 Z" fill="${c('#C3E9AE', '#66a070')}" opacity=".8"/>
+      <path d="M-10 476 Q200 456 410 478 L410 494 Q200 476 -10 496 Z" fill="${c('#C3E9AE', '#66a070')}" opacity=".8"/>
+
+      <!-- stepping stones to the doghouse -->
+      ${[[196, 484, 17], [160, 462, 15], [128, 444, 13], [100, 428, 11]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.5}" fill="${c('#EDE5D6', '#a9aab8')}" ${W} stroke-width="2"/>`).join('')}
+
+      <!-- doghouse -->
+      <g transform="translate(22 330)">
+        <rect x="6" y="38" width="88" height="62" rx="4" fill="${c('#F4A6B4', '#b67c8b')}" ${W}/>
+        <path d="M18 50 H82 M18 64 H82 M18 78 H82" stroke="${c('#E58A9C', '#9c6676')}" stroke-width="2"/>
+        <path d="M-4 44 L50 0 L104 44 L94 48 L50 12 L6 48 Z" fill="${c('#C0614A', '#8a4637')}" ${W}/>
+        <path d="M34 100 V72 A16 16 0 0 1 66 72 V100 Z" fill="#5b3a29"/>
+        <g transform="translate(50 30)"><rect x="-14" y="-6" width="28" height="12" rx="4" fill="#FFF6E9" ${W} stroke-width="2"/><path d="M-6 0 h12" stroke="#C98B5E" stroke-width="3" stroke-linecap="round"/></g>
+        <ellipse cx="88" cy="104" rx="12" ry="4" fill="#5b3a29" opacity=".15"/>
+        <g transform="translate(86 96)"><path d="M-10 0 L10 0 L7 8 L-7 8 Z" fill="#E8637A" ${W} stroke-width="2"/><ellipse cy="0" rx="10" ry="3" fill="#C98B5E" ${W} stroke-width="2"/></g>
+      </g>
+
+      <!-- tree -->
+      <g transform="translate(-14 0)">
+        <path d="M318 400 Q322 330 316 250 L344 250 Q338 330 346 400 Q332 396 318 400 Z" fill="${c('#B07A50', '#6e5240')}" ${W}/>
+        <path d="M330 300 q10 -6 8 -16" fill="none" stroke="#5b3a29" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="296" cy="236" r="40" fill="${c('#6FBF73', '#3e7a4f')}" ${W}/><circle cx="364" cy="240" r="38" fill="${c('#6FBF73', '#3e7a4f')}" ${W}/>
+        <circle cx="330" cy="196" r="46" fill="${c('#6FBF73', '#3e7a4f')}" ${W}/><circle cx="330" cy="250" r="34" fill="${c('#6FBF73', '#3e7a4f')}"/>
+        <circle cx="316" cy="182" r="14" fill="${c('#8ED08F', '#4f8d5f')}"/><circle cx="282" cy="226" r="10" fill="${c('#8ED08F', '#4f8d5f')}"/><circle cx="356" cy="226" r="12" fill="${c('#8ED08F', '#4f8d5f')}"/>
+        ${[[300, 252], [346, 210], [370, 258], [318, 226], [286, 210]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#E8637A" stroke="#5b3a29" stroke-width="2"/>`).join('')}
+        <circle cx="356" cy="404" r="6" fill="#E8637A" stroke="#5b3a29" stroke-width="2"/>
+      </g>
+
+      <!-- hydrant: the classic potty spot -->
+      <g transform="translate(232 372)">
+        <ellipse cx="0" cy="44" rx="16" ry="4" fill="#5b3a29" opacity=".15"/>
+        <rect x="-10" y="6" width="20" height="38" rx="4" fill="#E24B4A" ${W}/><rect x="-16" y="16" width="32" height="9" rx="4" fill="#E24B4A" ${W}/>
+        <path d="M-12 6 Q0 -10 12 6 Z" fill="#E24B4A" ${W}/><rect x="-14" y="2" width="28" height="6" rx="3" fill="#C23A39" ${W}/>
+        <circle cx="0" cy="-4" r="3" fill="#C23A39" stroke="#5b3a29" stroke-width="2"/><path d="M-5 32 h10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+      </g>
+
+      <!-- front flowers, bush, mushroom, grass -->
+      <g transform="translate(150 380)"><ellipse cx="0" cy="12" rx="26" ry="16" fill="${c('#5FAF6A', '#3a7048')}" ${W}/><ellipse cx="-8" cy="6" rx="9" ry="6" fill="${c('#7FCB84', '#4f8d5f')}"/><circle cx="10" cy="4" r="3" fill="#F4A6B4"/><circle cx="-12" cy="16" r="3" fill="#F4A6B4"/></g>
+      ${daisy(36, 456)}${daisy(70, 484, 0.8)}${daisy(276, 470)}${daisy(386, 452, 0.9)}${daisy(300, 492, 0.75)}
+      ${tulip(240, 494, '#F6C945')}${tulip(370, 494, '#E8637A')}
+      <g transform="translate(112 480)"><rect x="-3" y="-4" width="6" height="10" rx="2" fill="#FFF6E9" ${W} stroke-width="2"/><path d="M-11 -2 Q0 -18 11 -2 Z" fill="#E8637A" ${W} stroke-width="2"/><circle cx="-4" cy="-7" r="2" fill="#fff"/><circle cx="4" cy="-5" r="1.6" fill="#fff"/></g>
+      ${[[20, 420], [84, 404], [190, 420], [250, 440], [330, 430], [380, 414], [140, 496], [214, 470], [60, 440]].map(([x, y]) => tuft(x, y)).join('')}
+
+      ${night
+        ? [[60, 320], [130, 360], [200, 300], [270, 350], [360, 330], [100, 450], [310, 460], [220, 410]].map(([x, y], i) => `<g class="ff" style="animation-delay:${(i * 0.37).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="7" fill="#FFF3A0" opacity=".35"/><circle cx="${x}" cy="${y}" r="2.5" fill="#FFF3A0"/></g>`).join('')
+        : butterfly(118, 300, '#F4A6B4', '') + butterfly(262, 262, '#85B7EB', 'f2')}
+    </svg>`;
   }
 
   const props = {

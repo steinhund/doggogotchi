@@ -359,6 +359,21 @@ select, input:not([type]) {
 @keyframes hit { to { transform: translateX(-50%) scale(1.6); opacity: 0; } }
 @keyframes bounce { 50% { transform: translateY(-6%); } }
 
+/* garden life */
+.drift { animation: drift 14s ease-in-out infinite alternate; }
+.drift.d2 { animation-duration: 18s; animation-direction: alternate-reverse; }
+.flutter { animation: flutter 6s ease-in-out infinite; }
+.flutter.f2 { animation-duration: 7.5s; animation-delay: -3s; }
+.wings { transform-box: fill-box; transform-origin: center; animation: flap 0.25s ease-in-out infinite alternate; }
+.ff { animation: firefly 2.6s ease-in-out infinite; }
+.tw { animation: twinkle 3s ease-in-out infinite; }
+.tw:nth-child(odd) { animation-delay: -1.5s; }
+@keyframes drift { to { transform: translateX(26px); } }
+@keyframes flutter { 25% { translate: 20px -16px; } 50% { translate: 36px 4px; } 75% { translate: 14px 14px; } }
+@keyframes flap { to { transform: scaleX(0.35); } }
+@keyframes firefly { 0%, 100% { opacity: 0.15; translate: 0 0; } 50% { opacity: 1; translate: 6px -8px; } }
+@keyframes twinkle { 50% { opacity: 0.35; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .mini .t-ball, .mini .t-bubble { animation-duration: 3s !important; }

@@ -357,12 +357,12 @@
       $('scene').classList.remove('fade');
       await wait(300);
       w.classList.add('walking');
-      w.style.setProperty('--walk', '62%');
+      w.style.setProperty('--walk', '42%');
       await wait(1000);
       w.classList.remove('walking');
       setMood('joy');
-      S.burst('sparkle', 72, 66, 5, 16);
-      S.label('Ahh, relief!', 66, 44);
+      S.burst('sparkle', 68, 66, 5, 16);
+      S.label('Ahh, relief!', 62, 44);
       S.sfx('sparkle');
       p.stats.bladder = 0; add('fun', 5);
       G.interact(p, need ? 1 : 0.3);
