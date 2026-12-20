@@ -2,39 +2,51 @@
 // Builds the pet as an SVG string from species + stage + mood + pose.
 // All species share one "rig" so animations (head, tail, eyes) work the same for every pet.
 (function () {
-  const O = 'stroke="#5b3a29" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  const INK = '#5b3a29';
+  const O = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const T = `stroke="${INK}" stroke-width="1.8" stroke-linecap="round" fill="none"`; // thin detail line
   const mir = (s) => s + `<g transform="translate(200 0) scale(-1 1)">${s}</g>`;
+  // little "v" fur marks
+  const furMarks = (pts, col) => pts.map(([x, y]) => `<path d="M${x - 3} ${y - 2} Q${x} ${y + 3} ${x + 3} ${y - 2}" stroke="${col}" stroke-width="2" stroke-linecap="round" fill="none"/>`).join('');
 
   const SP = {
     corgi: {
-      fur: '#F0A45B', cream: '#FFF4E6', bw: 52, legTop: 170, pointy: 1,
-      back: `<path d="M62 64 L46 8 Q72 20 92 48 Z" fill="#F0A45B" ${O}/><path d="M64 54 L54 22 Q70 30 84 48 Z" fill="#F7B7B0"/>`,
+      fur: '#F0A45B', cream: '#FFF4E6', shade: '#D98A3F', light: '#F8C28A', bw: 52, legTop: 170, pointy: 1, tuft: 1,
+      back: `<path d="M62 64 L46 8 Q72 20 92 48 Z" fill="#F0A45B" ${O}/><path d="M64 54 L54 22 Q70 30 84 48 Z" fill="#F7B7B0"/>` +
+        `<path d="M62 50 l6 -2 M60 42 l6 -1 M58 34 l5 0" stroke="#FFF4E6" stroke-width="2.4" stroke-linecap="round"/>`,
       hx: `<path d="M95 44 Q100 40 105 44 L110 90 L90 90 Z" fill="#FFF4E6"/>`,
+      neck: `<path d="M62 118 Q100 136 138 118 L138 128 Q100 146 62 128 Z" fill="#FFF4E6"/>`,
       tailLie: '',
     },
     shiba: {
-      fur: '#E8893A', cream: '#FFF1DC', bw: 48, legTop: 146, pointy: 1, mz: [32, 21],
-      back: `<path d="M60 60 L56 20 Q78 28 90 46 Z" fill="#E8893A" ${O}/><path d="M63 52 L61 30 Q74 36 82 46 Z" fill="#FFF1DC"/>`,
-      hx: `<ellipse cx="80" cy="64" rx="5" ry="3" fill="#FFF1DC"/><ellipse cx="120" cy="64" rx="5" ry="3" fill="#FFF1DC"/>`,
-      tail: `<g class="wag"><ellipse cx="152" cy="120" rx="20" ry="18" fill="#E8893A" ${O}/><ellipse cx="150" cy="122" rx="9" ry="8" fill="#FFF1DC"/></g>`,
+      fur: '#E8893A', cream: '#FFF1DC', shade: '#CC7128', light: '#F4AC68', bw: 48, legTop: 146, pointy: 1, mz: [32, 21], fluff: 1, tuft: 1,
+      back: `<path d="M60 60 L56 20 Q78 28 90 46 Z" fill="#E8893A" ${O}/><path d="M63 52 L61 30 Q74 36 82 46 Z" fill="#FFF1DC"/>` +
+        `<path d="M64 46 l5 -1 M63 39 l5 0" stroke="#F2C9A0" stroke-width="2" stroke-linecap="round"/>`,
+      hx: `<ellipse cx="80" cy="64" rx="5" ry="3" fill="#FFF1DC"/><ellipse cx="120" cy="64" rx="5" ry="3" fill="#FFF1DC"/>` +
+        `<ellipse cx="70" cy="102" rx="15" ry="11" fill="#FFF1DC"/><ellipse cx="130" cy="102" rx="15" ry="11" fill="#FFF1DC"/>`,
+      tail: `<g class="wag"><ellipse cx="152" cy="120" rx="20" ry="18" fill="#E8893A" ${O}/><ellipse cx="150" cy="122" rx="9" ry="8" fill="#FFF1DC"/><path d="M140 112 Q150 104 162 112" ${T} stroke="#CC7128"/></g>`,
       tailLie: `<ellipse cx="166" cy="168" rx="18" ry="15" fill="#E8893A" ${O}/><ellipse cx="166" cy="169" rx="8" ry="7" fill="#FFF1DC"/>`,
     },
     dachshund: {
-      fur: '#8B4A2B', cream: '#D9A06B', bw: 54, legTop: 172, mz: [22, 20], long: 1,
-      front: `<path d="M60 58 Q32 62 38 122 Q44 140 60 130 Q64 100 74 64 Z" fill="#6E3820" ${O}/>`,
+      fur: '#8B4A2B', cream: '#D9A06B', shade: '#6E3820', light: '#B06A42', bw: 54, legTop: 172, mz: [22, 20], long: 1, shiny: 1,
+      front: `<path d="M60 58 Q32 62 38 122 Q44 140 60 130 Q64 100 74 64 Z" fill="#6E3820" ${O}/>` +
+        `<path d="M52 74 Q44 96 48 120" stroke="#8B4A2B" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>`,
       hx: `<ellipse cx="80" cy="66" rx="5" ry="3" fill="#D9A06B"/><ellipse cx="120" cy="66" rx="5" ry="3" fill="#D9A06B"/>`,
-      tail: `<g class="wag"><path d="M140 180 Q172 178 182 150" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M140 180 Q172 178 182 150" fill="none" stroke="#8B4A2B" stroke-width="5" stroke-linecap="round"/></g>`,
-      tailLie: `<path d="M170 180 Q192 182 196 166" fill="none" stroke="#5b3a29" stroke-width="11" stroke-linecap="round"/><path d="M170 180 Q192 182 196 166" fill="none" stroke="#8B4A2B" stroke-width="5" stroke-linecap="round"/>`,
+      chest: (bw) => `<path d="M${100 - bw * 0.32} 122 Q100 112 ${100 + bw * 0.32} 122 Q${100 + bw * 0.36} 160 100 172 Q${100 - bw * 0.36} 160 ${100 - bw * 0.32} 122 Z" fill="#D9A06B"/>`,
+      tail: `<g class="wag"><path d="M140 180 Q172 178 182 150" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M140 180 Q172 178 182 150" fill="none" stroke="#8B4A2B" stroke-width="5" stroke-linecap="round"/></g>`,
+      tailLie: `<path d="M170 180 Q192 182 196 166" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M170 180 Q192 182 196 166" fill="none" stroke="#8B4A2B" stroke-width="5" stroke-linecap="round"/>`,
     },
     golden: {
-      fur: '#E9B65C', cream: '#F8DE9E', bw: 50, legTop: 146, hry: 46,
-      front: `<path d="M58 56 Q32 60 36 100 Q38 112 46 106 Q44 118 56 112 Q62 90 70 62 Z" fill="#D99E43" ${O}/>`,
-      chest: `<path d="M78 120 L85 130 L92 121 L100 134 L108 121 L115 130 L122 120 L120 160 L80 160 Z" fill="#F8DE9E"/>`,
-      tail: `<g class="wag"><path d="M140 178 Q190 172 186 128 Q178 132 176 142 Q170 136 166 146 Q156 160 140 164 Z" fill="#E9B65C" ${O}/></g>`,
+      fur: '#E9B65C', cream: '#F8DE9E', shade: '#D39D45', light: '#F6D58F', bw: 50, legTop: 146, hry: 46, fluff: 1, tuft: 1, feathers: 1,
+      front: `<path d="M58 56 Q32 60 36 100 Q38 112 46 106 Q44 118 56 112 Q62 90 70 62 Z" fill="#D99E43" ${O}/>` +
+        `<path d="M54 68 Q46 80 46 96 M60 72 Q54 86 54 100" stroke="#C4863A" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+      chest: () => `<path d="M78 120 L85 130 L92 121 L100 134 L108 121 L115 130 L122 120 L120 160 L80 160 Z" fill="#F8DE9E"/>` +
+        `<path d="M90 140 q4 5 8 0 M102 146 q4 5 8 0 M94 154 q4 4 8 0" stroke="#E7C37A" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+      tail: `<g class="wag"><path d="M140 178 Q190 172 186 128 Q178 132 176 142 Q170 136 166 146 Q156 160 140 164 Z" fill="#E9B65C" ${O}/><path d="M150 166 Q172 160 178 140" stroke="#F8DE9E" stroke-width="3" stroke-linecap="round" fill="none"/></g>`,
       tailLie: `<path d="M168 184 Q200 186 198 160 Q192 164 190 170 Q184 166 182 174 Q176 178 168 176 Z" fill="#E9B65C" ${O}/>`,
     },
     capybara: {
-      fur: '#A97B55', cream: '#BE916B', paw: '#8A6040', bw: 58, legTop: 172, capy: 1,
+      fur: '#A97B55', cream: '#BE916B', shade: '#8E6442', light: '#C69C74', paw: '#8A6040', bw: 58, legTop: 172, capy: 1,
       back: `<ellipse cx="62" cy="50" rx="10" ry="9" fill="#A97B55" ${O}/><ellipse cx="62" cy="51" rx="5" ry="4" fill="#7A5236"/>`,
       tailLie: '',
     },
@@ -50,11 +62,15 @@
     const c = s.capy ? { ex: 24, ey: 72, er: 5.5, my: 114 } : { ex: 22, ey: 80, er: 7, my: 102 };
     const r = c.er * STG[st].e, L = 100 - c.ex, R = 100 + c.ex, ey = c.ey, my = c.my;
     let o = '';
-    const eye = (x) => `<circle cx="${x}" cy="${ey}" r="${r}" fill="#3a2418"/><circle cx="${x + r * 0.35}" cy="${ey - r * 0.35}" r="${r * 0.38}" fill="#fff"/>`;
+    // Glossy eye: dark iris, warm lower reflection, a big and a small shine.
+    const eye = (x) => `<circle cx="${x}" cy="${ey}" r="${r}" fill="#2e1c12"/>` +
+      `<path d="M${x - r * 0.75} ${ey + r * 0.25} A${r * 0.8} ${r * 0.8} 0 0 0 ${x + r * 0.75} ${ey + r * 0.25} Q${x} ${ey + r * 0.6} ${x - r * 0.75} ${ey + r * 0.25} Z" fill="#7a4a2c" opacity=".75"/>` +
+      `<circle cx="${x + r * 0.33}" cy="${ey - r * 0.36}" r="${r * 0.4}" fill="#fff"/><circle cx="${x - r * 0.38}" cy="${ey + r * 0.3}" r="${r * 0.17}" fill="#fff" opacity=".9"/>`;
     const lid = (x, cover = 0) => `<path d="M${x - r - 1} ${ey + cover} A${r + 1} ${r + 1} 0 0 1 ${x + r + 1} ${ey + cover} Z" fill="${s.fur}"/><path d="M${x - r - 1} ${ey + cover} L${x + r + 1} ${ey + cover}" ${O}/>`;
     const closed = (x) => `<path d="M${x - 7} ${ey} Q${x} ${ey + 6} ${x + 7} ${ey}" fill="none" ${O}/>`;
     const caret = (x) => `<path d="M${x - 7} ${ey + 3} Q${x} ${ey - 7} ${x + 7} ${ey + 3}" fill="none" ${O}/>`;
-    const open = () => `<g class="blink">${eye(L)}${eye(R)}</g>` + (s.capy ? lid(L) + lid(R) : '');
+    const lashes = (x, side) => `<path d="M${x + side * (r + 1)} ${ey - r * 0.5} l${side * 4} -3" ${T} stroke-width="2"/>`;
+    const open = () => `<g class="blink">${eye(L)}${eye(R)}${s.capy ? '' : lashes(L, -1) + lashes(R, 1)}</g>` + (s.capy ? lid(L) + lid(R) : '');
 
     if (mood === 'happy' || mood === 'meh' || mood === 'sad') o += open();
     if (mood === 'joy' || mood === 'eat') o += caret(L) + caret(R);
@@ -66,9 +82,10 @@
     if (mood === 'sick') o += `<path d="M${R + 16} ${ey - 14} q-4 7 0 9 q4 -2 0 -9 Z" fill="#B5D4F4" stroke="#3a6ea5" stroke-width="1.5"/>`;
 
     const ck = mood === 'sick' ? '#9FD39A' : '#F7A8A0';
-    o += `<ellipse cx="${L - 12}" cy="${ey + 16}" rx="7" ry="4" fill="${ck}" opacity=".8"/><ellipse cx="${R + 12}" cy="${ey + 16}" rx="7" ry="4" fill="${ck}" opacity=".8"/>`;
+    o += `<ellipse cx="${L - 12}" cy="${ey + 16}" rx="7.5" ry="4.5" fill="${ck}" opacity=".75"/><ellipse cx="${R + 12}" cy="${ey + 16}" rx="7.5" ry="4.5" fill="${ck}" opacity=".75"/>`;
+    if (mood !== 'sick') o += `<path d="M${L - 15} ${ey + 15} l2 -2 M${L - 10} ${ey + 15} l2 -2 M${R + 9} ${ey + 15} l2 -2 M${R + 14} ${ey + 15} l2 -2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>`;
 
-    if (mood === 'happy') o += (s.capy ? '' : `<path d="M95 ${my + 3} Q100 ${my + 15} 105 ${my + 3} Z" fill="#F2848C" ${O}/>`) + `<path d="M90 ${my} Q95 ${my + 7} 100 ${my} Q105 ${my + 7} 110 ${my}" fill="none" ${O}/>`;
+    if (mood === 'happy') o += (s.capy ? '' : `<path d="M95 ${my + 3} Q100 ${my + 15} 105 ${my + 3} Z" fill="#F2848C" ${O}/><path d="M100 ${my + 4} V${my + 9}" stroke="#D9606C" stroke-width="1.5" stroke-linecap="round"/>`) + `<path d="M90 ${my} Q95 ${my + 7} 100 ${my} Q105 ${my + 7} 110 ${my}" fill="none" ${O}/>`;
     if (mood === 'joy') o += `<path d="M88 ${my} Q100 ${my + 22} 112 ${my} Z" fill="#7a2e2e" ${O}/><path d="M94 ${my + 9} Q100 ${my + 18} 106 ${my + 9} Q100 ${my + 6} 94 ${my + 9} Z" fill="#F2848C"/>`;
     if (mood === 'meh') o += `<path d="M93 ${my + 5} L107 ${my + 5}" ${O}/>`;
     if (mood === 'sad') o += `<path d="M92 ${my + 8} Q100 ${my + 1} 108 ${my + 8}" fill="none" ${O}/>`;
@@ -82,8 +99,11 @@
 
   function crown(capy) {
     const t = capy ? 'translate(-34 8) rotate(-18 100 30)' : 'translate(0 -2)';
-    return `<g transform="${t}"><path d="M82 40 L80 20 L91 30 L100 16 L109 30 L120 20 L118 40 Z" fill="#F6C945" ${O}/><circle cx="100" cy="16" r="3" fill="#E8637A"/></g>`;
+    return `<g transform="${t}"><path d="M82 40 L80 20 L91 30 L100 16 L109 30 L120 20 L118 40 Z" fill="#F6C945" ${O}/><path d="M84 34 H116" stroke="#E0A92E" stroke-width="2"/><circle cx="100" cy="16" r="3" fill="#E8637A"/><circle cx="91" cy="34" r="2" fill="#85B7EB"/><circle cx="109" cy="34" r="2" fill="#85B7EB"/></g>`;
   }
+
+  // A paw with two toe lines.
+  const paw = (cx, cy, rx, ry, fill) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${O}/><path d="M${cx - rx * 0.33} ${cy - ry * 0.55} v${ry * 0.8} M${cx + rx * 0.33} ${cy - ry * 0.55} v${ry * 0.8}" ${T}/>`;
 
   /**
    * opt: { pose: 'sit'|'lie', chubby, dirty, buddy, scarf }
@@ -97,27 +117,43 @@
     let b = '';
     if (!lie) {
       b += s.tail || '';
-      b += mir(`<ellipse cx="${100 - bw + 10}" cy="176" rx="24" ry="18" fill="${F}" ${O}/>`);
+      // haunches with a soft shade
+      b += mir(`<ellipse cx="${100 - bw + 10}" cy="176" rx="24" ry="18" fill="${F}" ${O}/><ellipse cx="${100 - bw + 8}" cy="182" rx="16" ry="9" fill="${s.shade}" opacity=".45"/>`);
       b += `<ellipse cx="100" cy="148" rx="${bw}" ry="40" fill="${F}" ${O}/>`;
-      b += s.chest || `<ellipse cx="100" cy="146" rx="${bw * 0.45}" ry="28" fill="${s.cream}"/>`;
-      b += mir(`<rect x="71" y="${s.legTop}" width="18" height="${194 - s.legTop}" rx="9" fill="${F}" ${O}/><ellipse cx="80" cy="192" rx="12" ry="7" fill="${s.paw || s.cream}" ${O}/>`);
+      b += `<ellipse cx="100" cy="161" rx="${bw - 6}" ry="25" fill="${s.shade}" opacity=".35"/>`;
+      b += `<ellipse cx="${100 - bw * 0.55}" cy="132" rx="${bw * 0.22}" ry="9" fill="${s.light}" opacity=".7" transform="rotate(-25 ${100 - bw * 0.55} 132)"/>`;
+      if (s.shiny) b += `<path d="M${100 + bw * 0.45} 124 Q${100 + bw * 0.75} 136 ${100 + bw * 0.8} 156" stroke="${s.light}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>`;
+      b += typeof s.chest === 'function' ? s.chest(bw) : `<ellipse cx="100" cy="146" rx="${bw * 0.45}" ry="28" fill="${s.cream}"/>`;
+      if (s.capy) b += furMarks([[70, 136], [80, 156], [128, 140], [122, 162], [100, 128], [64, 160], [138, 158]], s.shade);
+      else b += furMarks([[100 - bw + 14, 150], [100 + bw - 14, 150]], s.shade);
+      // front legs (golden gets feathered fur at the back of the legs)
+      const leg = `<rect x="71" y="${s.legTop}" width="18" height="${194 - s.legTop}" rx="9" fill="${F}" ${O}/>` +
+        (s.feathers ? `<path d="M71 ${s.legTop + 14} l-6 4 l6 3 l-5 5 l5 2" fill="${F}" ${O} stroke-width="2"/>` : '') +
+        (s.legTop < 160 ? `<path d="M76 ${s.legTop + 8} V${184}" stroke="${s.light}" stroke-width="3" stroke-linecap="round" opacity=".8"/>` : '');
+      b += mir(leg + paw(80, 192, 12, 7, s.paw || s.cream));
     } else {
       const lw = bw + (s.long ? 30 : 16);
       b += s.tailLie || '';
       b += `<ellipse cx="100" cy="172" rx="${lw}" ry="24" fill="${F}" ${O}/>`;
+      b += `<ellipse cx="100" cy="164" rx="${lw * 0.8}" ry="10" fill="${s.light}" opacity=".55"/>`;
       b += `<ellipse cx="100" cy="182" rx="${lw * 0.55}" ry="10" fill="${s.cream}" opacity=".7"/>`;
-      b += mir(`<ellipse cx="74" cy="192" rx="15" ry="8" fill="${F}" ${O}/><ellipse cx="68" cy="193" rx="7" ry="5" fill="${s.paw || s.cream}"/>`);
+      if (s.capy) b += furMarks([[60, 168], [140, 170], [78, 160], [124, 158]], s.shade);
+      b += mir(`<ellipse cx="74" cy="192" rx="15" ry="8" fill="${F}" ${O}/>` + paw(66, 193, 8, 5.5, s.paw || s.cream));
     }
     if (opt.dirty) {
-      b += `<g opacity=".55"><circle cx="72" cy="${lie ? 168 : 138}" r="6" fill="#8a6a4a"/><circle cx="128" cy="${lie ? 176 : 160}" r="7" fill="#8a6a4a"/><circle cx="118" cy="${lie ? 164 : 130}" r="4" fill="#8a6a4a"/></g>`;
+      b += `<g opacity=".55"><circle cx="72" cy="${lie ? 168 : 138}" r="6" fill="#8a6a4a"/><circle cx="128" cy="${lie ? 176 : 160}" r="7" fill="#8a6a4a"/><circle cx="118" cy="${lie ? 164 : 130}" r="4" fill="#8a6a4a"/><circle cx="84" cy="${lie ? 180 : 170}" r="3" fill="#8a6a4a"/></g>`;
     }
 
     // --- accessories at the neck ---
     let acc = '';
-    if (stage === 'kid') acc = `<rect x="70" y="124" width="60" height="9" rx="4.5" fill="#5DCAA5" ${O}/><circle cx="100" cy="139" r="5" fill="#F6C945" ${O}/>`;
+    if (stage === 'kid') {
+      acc = `<rect x="70" y="124" width="60" height="9" rx="4.5" fill="#5DCAA5" ${O}/><path d="M76 128.5 H124" stroke="#9FE1CB" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>` +
+        `<path d="M100 133 v2" stroke="${INK}" stroke-width="2"/><circle cx="100" cy="140" r="5.5" fill="#F6C945" ${O}/><path d="M98 139 l2 2 l3 -4" stroke="#E0A92E" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    }
     if (stage === 'adult') {
       const c = opt.scarf || '#E8637A';
-      acc = `<path d="M68 118 L132 118 L100 152 Z" fill="${c}" ${O}/><circle cx="92" cy="130" r="2.5" fill="#fff"/><circle cx="107" cy="127" r="2.5" fill="#fff"/><circle cx="100" cy="140" r="2.5" fill="#fff"/>`;
+      acc = `<path d="M68 118 L132 118 L100 152 Z" fill="${c}" ${O}/><path d="M72 121 H128" stroke="#fff" stroke-width="2" opacity=".5"/>` +
+        `<circle cx="92" cy="130" r="2.5" fill="#fff"/><circle cx="107" cy="127" r="2.5" fill="#fff"/><circle cx="100" cy="140" r="2.5" fill="#fff"/><circle cx="84" cy="123" r="2" fill="#fff"/><circle cx="116" cy="123" r="2" fill="#fff"/>`;
     }
 
     // --- head ---
@@ -128,14 +164,26 @@
     }
     const back = s.back ? (earRot ? `<g transform="rotate(${earRot} 74 56)">${s.back}</g>` : s.back) : '';
     let h = back ? mir(back) : '';
+    if (s.fluff) h += mir(`<path d="M56 86 L44 92 L54 98 L44 106 L56 108 L50 116 L64 114 Z" fill="${F}" ${O}/>`);
     if (s.capy) {
-      h += `<rect x="50" y="42" width="100" height="90" rx="42" fill="${F}" ${O}/><rect x="64" y="86" width="72" height="44" rx="22" fill="#96694A" ${O}/><ellipse cx="89" cy="98" rx="4" ry="3" fill="#3a2418"/><ellipse cx="111" cy="98" rx="4" ry="3" fill="#3a2418"/>`;
+      h += `<rect x="50" y="42" width="100" height="90" rx="42" fill="${F}" ${O}/>`;
+      h += `<ellipse cx="80" cy="56" rx="18" ry="7" fill="${s.light}" opacity=".7" transform="rotate(-12 80 56)"/>`;
+      h += furMarks([[66, 62], [134, 64], [100, 52], [58, 84], [142, 82]], s.shade);
+      h += `<rect x="64" y="86" width="72" height="44" rx="22" fill="#96694A" ${O}/><path d="M74 92 Q100 84 126 92" stroke="#B0805A" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+      h += `<ellipse cx="89" cy="98" rx="4" ry="3" fill="#3a2418"/><ellipse cx="111" cy="98" rx="4" ry="3" fill="#3a2418"/>`;
+      h += mir(`<circle cx="76" cy="106" r="1.4" fill="#5b3a29"/><circle cx="72" cy="112" r="1.4" fill="#5b3a29"/><circle cx="78" cy="116" r="1.4" fill="#5b3a29"/>`);
     } else {
       const mz = s.mz || [26, 18];
-      h += `<ellipse cx="100" cy="84" rx="50" ry="${s.hry || 44}" fill="${F}" ${O}/>${s.hx || ''}<ellipse cx="100" cy="102" rx="${mz[0]}" ry="${mz[1]}" fill="${s.cream}"/><ellipse cx="100" cy="94" rx="8" ry="5.5" fill="#3a2418"/><ellipse cx="97" cy="92.5" rx="2.5" ry="1.5" fill="#fff" opacity=".7"/>`;
+      h += `<ellipse cx="100" cy="84" rx="50" ry="${s.hry || 44}" fill="${F}" ${O}/>`;
+      h += `<ellipse cx="78" cy="56" rx="16" ry="7" fill="${s.light}" opacity=".75" transform="rotate(-20 78 56)"/>`;
+      if (s.tuft) h += `<path d="M91 46 Q92 32 106 33 Q97 37 99 46 Z" fill="${F}" ${O}/>`;
+      h += s.hx || '';
+      h += `<ellipse cx="100" cy="102" rx="${mz[0]}" ry="${mz[1]}" fill="${s.cream}"/>`;
+      h += mir(`<circle cx="${100 - mz[0] * 0.62}" cy="101" r="1.3" fill="${s.shade}"/><circle cx="${100 - mz[0] * 0.75}" cy="106" r="1.3" fill="${s.shade}"/><circle cx="${100 - mz[0] * 0.5}" cy="107" r="1.3" fill="${s.shade}"/>`);
+      h += `<path d="M92 91 Q100 86 108 91 Q108 97 100 99.5 Q92 97 92 91 Z" fill="#2e1c12"/><ellipse cx="97" cy="91" rx="3" ry="1.6" fill="#fff" opacity=".75"/><path d="M100 99.5 V102" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
     }
     h += face(s, stage, mood) + (s.front ? mir(s.front) : '');
-    if (s.capy && stage !== 'baby') h += `<circle cx="100" cy="36" r="12" fill="#F6C945" ${O}/><path d="M100 24 Q108 15 115 21 Q107 26 100 24 Z" fill="#7BBF6A" ${O}/>`;
+    if (s.capy && stage !== 'baby') h += `<circle cx="100" cy="36" r="12" fill="#F6C945" ${O}/><circle cx="96" cy="32" r="3" fill="#FFE98F"/><path d="M100 24 Q108 15 115 21 Q107 26 100 24 Z" fill="#7BBF6A" ${O}/>`;
     if (opt.buddy) h += crown(s.capy);
 
     const hdy = g.dy + (lie ? 40 : 0);
@@ -143,8 +191,8 @@
     const stink = opt.dirty ? `<g class="stink" fill="none" stroke="#8fbf6a" stroke-width="3" stroke-linecap="round"><path d="M52 40 q-6 -8 0 -16 q6 -8 0 -16"/><path d="M150 36 q-6 -8 0 -16 q6 -8 0 -16"/></g>` : '';
 
     return `<svg viewBox="0 0 200 200" class="pet-svg" role="img" aria-label="${species}, ${mood}">` +
-      `<g class="p-all"><g transform="translate(100 195) scale(${g.bs}) translate(-100 -195)"><ellipse cx="100" cy="194" rx="${lie ? bw + 34 : bw + 10}" ry="7" fill="#5b3a29" opacity=".13"/><g class="p-body">${b}</g></g>` +
-      `<g transform="translate(0 ${hdy})">${lie ? '' : acc}</g>` +
+      `<g class="p-all"><g transform="translate(100 195) scale(${g.bs}) translate(-100 -195)"><ellipse cx="100" cy="194" rx="${lie ? bw + 34 : bw + 10}" ry="7" fill="${INK}" opacity=".13"/><g class="p-body">${b}</g></g>` +
+      `<g transform="translate(0 ${hdy})">${lie ? '' : (s.neck || '') + acc}</g>` +
       `<g transform="translate(0 ${hdy}) translate(100 120) scale(${g.hs}) translate(-100 -120)${tilt}"><g class="p-head">${h}</g></g></g>` +
       stink + `</svg>`;
   }
