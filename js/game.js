@@ -33,6 +33,7 @@
     $('onboard').hidden = true;
     $('game').hidden = false;
     buildHud();
+    G.photos.init().then(() => { S.pickPhotos(); ui.lastBg = ''; render(); });
     ui.lastKey = ''; ui.lastBg = '';
     render();
     if (!ui.loop) ui.loop = setInterval(tick, 1000);
@@ -442,7 +443,7 @@
       w.classList.remove('walking');
       $('scene').classList.add('fade');
       await wait(300);
-      ui.outside = false; render();
+      ui.outside = false; S.pickPhotos(); render();
       $('scene').classList.remove('fade');
     });
   }
@@ -643,6 +644,45 @@
     });
   }
 
+  function openPhoto(src) {
+    if (ui.busy) return;
+    S.sfx('tap');
+    openSheet(`<div class="photo-view"><img src="${esc(src)}" alt="Us"></div>
+      <div class="choices"><button data-photo-close>Close</button><button class="primary" data-photo-next>Another one ❤</button></div>`);
+  }
+
+  function openUnlock() {
+    if (ui.busy) return;
+    S.sfx('tap');
+    openSheet(`<h3>💌 A little secret</h3>
+      <p class="unlock-text">These photos are just for you. Type our secret word to unlock them.</p>
+      ${G.photos.hint ? `<p class="unlock-hint">Hint: ${esc(G.photos.hint)}</p>` : ''}
+      <input id="secretWord" class="secret-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Secret word" aria-label="Secret word">
+      <p id="secretErr" class="error"></p>
+      <div class="choices"><button data-photo-close>Not now</button><button class="primary" data-unlock>Unlock ❤</button></div>`);
+    setTimeout(() => $('secretWord') && $('secretWord').focus(), 300);
+  }
+  async function tryUnlock() {
+    const inp = $('secretWord');
+    if (!inp || ui.unlocking) return;
+    ui.unlocking = true;
+    $('secretErr').textContent = '';
+    const ok = await G.photos.unlock(inp.value).catch(() => false);
+    ui.unlocking = false;
+    if (!ok) {
+      $('secretErr').textContent = inp.value.trim() ? "That's not it… try again 💭" : 'Type the secret word first.';
+      inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope');
+      S.sfx('sad');
+      return;
+    }
+    closeSheet();
+    S.pickPhotos(); ui.lastBg = ''; render();
+    S.sfx('grow');
+    S.confetti(40);
+    say("Look, it's you two! ❤", 3500);
+    petAnim('anim-jump', 900);
+  }
+
   // ================= sheet (menus + settings) =================
   function openSheet(html) {
     $('sheetBody').innerHTML = html;
@@ -670,6 +710,17 @@
   function onSheetClick(e) {
     const t = e.target.closest('button');
     if (!t) return;
+    if (t.dataset.photoClose != null) { closeSheet(); return; }
+    if (t.dataset.unlock != null) { tryUnlock(); return; }
+    if (t.dataset.photoNext != null) {
+      const cur = $('sheetBody').querySelector('.photo-view img').getAttribute('src');
+      const [a, b] = S.pickPhotos(); ui.lastBg = ''; render();
+      const img = $('sheetBody').querySelector('.photo-view img');
+      img.src = a === cur ? b : a;
+      const v = img.parentElement; v.classList.remove('flip'); void v.offsetWidth; v.classList.add('flip');
+      S.sfx('pop');
+      return;
+    }
     if (t.dataset.feed) { closeSheet(); feed(t.dataset.feed); }
     else if (t.dataset.clean) {
       closeSheet();
@@ -897,10 +948,20 @@
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => onAction(b.dataset.action)));
     $('pet').addEventListener('pointerdown', onPetTap);
+    $('scene').addEventListener('click', (e) => {
+      if (ui.outside || ui.busy) return;
+      const hits = document.elementsFromPoint(e.clientX, e.clientY);
+      if (hits.some((h) => h.closest && h.closest('#pet, .target, .poop, button'))) return;
+      const ph = hits.map((h) => h.closest && h.closest('[data-photo]')).find(Boolean);
+      if (!ph) return;
+      if (G.photos.status === 'locked') openUnlock();
+      else if (ph.getAttribute('data-photo')) openPhoto(ph.getAttribute('data-photo'));
+    });
     $('btnSettings').addEventListener('click', () => !ui.busy && openSettings());
     $('sheetBackdrop').addEventListener('click', closeSheet);
     $('sheetBody').addEventListener('click', onSheetClick);
     $('sheetBody').addEventListener('change', onSheetChange);
+    $('sheetBody').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'secretWord') tryUnlock(); });
     $('carousel').addEventListener('click', onPick);
     $('obDots').addEventListener('click', onPick);
     $('carousel').addEventListener('scroll', onCarouselScroll, { passive: true });

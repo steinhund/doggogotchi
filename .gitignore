@@ -1,3 +1,7 @@
 .claude/
 Thumbs.db
 .DS_Store
+
+# photos stay local and private: only the locked photos/*.bin and photos/lock.json are uploaded
+IMG*.jpg
+photos/*.jpg

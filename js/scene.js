@@ -10,6 +10,43 @@
     return '#2B2F5C';
   }
 
+  // Our photos: two random ones hang on the room wall, a new pair each visit.
+  let photoPair = null;
+  function pickPhotos() {
+    const all = G.photos.urls;
+    if (all.length < 2) { photoPair = null; return [all[0], all[0]]; }
+    const pool = all.length > 3 ? all.filter((p) => !(photoPair || []).includes(p)) : all.slice();
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    photoPair = pool.slice(0, 2);
+    return photoPair;
+  }
+  function photoFrames() {
+    if (!photoPair || !G.photos.urls.includes(photoPair[0])) pickPhotos();
+    const [a, b] = photoPair || [];
+    const W = `stroke="#5b3a29" stroke-width="3" stroke-linejoin="round"`;
+    // Locked (or no photos yet): a pink card with a heart and a little lock instead of the picture.
+    const secret = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#FFD0D8"/>` +
+      `<g transform="translate(${x + w / 2} ${y + h / 2})"><path d="M0 9 C-11 1 -12 -5 -7 -8 C-4 -10 0 -7 0 -4 C0 -7 4 -10 7 -8 C12 -5 11 1 0 9 Z" fill="#E8637A" ${W} stroke-width="2"/>` +
+      (G.photos.status === 'locked' ? `<g transform="translate(9 3)"><path d="M-3 -1 v-3 a3 3 0 0 1 6 0 v3" fill="none" stroke="#5b3a29" stroke-width="1.8"/><rect x="-4.5" y="-1" width="9" height="7" rx="1.5" fill="#F6C945" stroke="#5b3a29" stroke-width="1.8"/></g>` : '') + `</g>`;
+    const pic = (src, x, y, w, h, clip) => src ? `<image href="${src}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})"/>` : secret(x, y, w, h);
+    return `<defs><clipPath id="ph1"><rect x="187" y="115" width="56" height="42" rx="2"/></clipPath><clipPath id="ph2"><rect x="273" y="203" width="72" height="54" rx="3"/></clipPath></defs>
+      <g class="wall-photo" data-photo="${a || ''}" transform="rotate(-5 215 142)">
+        <rect x="181" y="109" width="68" height="64" rx="3" fill="#fff" ${W}/>
+        ${pic(a, 187, 115, 56, 42, 'ph1')}
+        <rect x="187" y="115" width="56" height="42" rx="2" fill="none" stroke="#5b3a29" stroke-width="1.5" opacity=".5"/>
+        <path d="M215 169 C209 165 209 161 212 160.5 C213.5 160 215 161.5 215 162.5 C215 161.5 216.5 160 218 160.5 C221 161 221 165 215 169 Z" fill="#F2848C"/>
+        <rect x="203" y="102" width="24" height="10" fill="#9FE1CB" opacity=".85" transform="rotate(4 215 107)"/>
+      </g>
+      <g class="wall-photo" data-photo="${b || ''}">
+        <path d="M309 186 L276 201 M309 186 L342 201" stroke="#5b3a29" stroke-width="2" fill="none"/><circle cx="309" cy="186" r="3.5" fill="#E0A92E" ${W} stroke-width="2"/>
+        <rect x="266" y="196" width="86" height="68" rx="6" fill="#C98B5E" ${W}/>
+        <rect x="269" y="199" width="80" height="62" rx="4" fill="none" stroke="#E3AD7E" stroke-width="2"/>
+        ${pic(b, 273, 203, 72, 54, 'ph2')}
+        <rect x="273" y="203" width="72" height="54" rx="3" fill="none" ${W} stroke-width="2"/>
+        <g transform="translate(345 256) rotate(15)"><path d="M0 7 C-8 1 -9 -4 -5 -6 C-3 -7 0 -5 0 -3 C0 -5 3 -7 5 -6 C9 -4 8 1 0 7 Z" fill="#E8637A" ${W} stroke-width="2"/></g>
+      </g>`;
+  }
+
   // Soft sky, clouds, hills and floating paws behind the onboarding screens.
   function onboardBg() {
     const paw = (x, y, s, r, d) => `<g class="ob-float" style="--d:${d}s" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g fill="#fff" opacity=".7"><ellipse cx="0" cy="6" rx="8" ry="6.5"/><circle cx="-9" cy="-4" r="3.6"/><circle cx="-3" cy="-9" r="3.6"/><circle cx="4" cy="-9" r="3.6"/><circle cx="10" cy="-3" r="3.6"/></g></g>`;
@@ -85,13 +122,11 @@
       <g transform="translate(58 214)"><rect x="-9" y="0" width="18" height="18" rx="3" fill="#85B7EB" ${W}/><circle cx="0" cy="-6" r="8" fill="#FFE27A" ${W}/><circle cx="0" cy="-6" r="3" fill="#E8637A"/></g>
 
       <!-- polaroid + shelf + picture -->
-      <g transform="rotate(6 212 140)"><rect x="190" y="116" width="44" height="52" rx="3" fill="#fff" ${W}/><rect x="196" y="122" width="32" height="30" fill="#BFE8D6"/><path d="M212 146 C202 139 202 131 207 130 C210 129 212 132 212 134 C212 132 214 129 217 130 C222 131 222 139 212 146 Z" fill="#F2848C"/><circle cx="212" cy="114" r="3" fill="#E8637A" ${W}/></g>
+${photoFrames()}
       <g transform="translate(252 112)"><rect x="0" y="44" width="116" height="10" rx="4" fill="#C98B5E" ${W}/><path d="M14 54 l6 12 M102 54 l-6 12" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/>
         <path d="M10 44 L14 22 L34 22 L38 44 Z" fill="#E8637A" ${W}/><path d="M24 22 Q12 4 18 -4 Q26 6 24 22 Q28 0 40 0 Q36 16 24 22" fill="#6FBF73" ${W}/>
         <circle cx="66" cy="27" r="16" fill="#FFF6E9" ${W}/><path d="M66 17 V27 L73 31" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/>
         <rect x="88" y="20" width="8" height="24" rx="2" fill="#85B7EB" ${W}/><rect x="96" y="24" width="8" height="20" rx="2" fill="#FFE27A" ${W}/><rect x="104" y="18" width="7" height="26" rx="2" fill="#AFA9EC" ${W} transform="rotate(8 108 44)"/></g>
-      <g transform="translate(268 200)"><rect width="72" height="58" rx="6" fill="#FFF6E9" ${W}/><rect x="6" y="6" width="60" height="46" rx="3" fill="#FFE7A0"/>
-        <ellipse cx="36" cy="34" rx="9" ry="7" fill="#C98B5E"/><circle cx="24" cy="24" r="4" fill="#C98B5E"/><circle cx="31" cy="18" r="4" fill="#C98B5E"/><circle cx="41" cy="18" r="4" fill="#C98B5E"/><circle cx="48" cy="24" r="4" fill="#C98B5E"/></g>
 
       <!-- floor -->
       ${planks}
@@ -315,5 +350,5 @@
     } catch (e) { /* audio not available */ }
   }
 
-  G.scene = { onboardBg, room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
+  G.scene = { pickPhotos, onboardBg, room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
 })();
