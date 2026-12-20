@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF6E9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Doggogotchi</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <!-- First launch: choose and name a pet -->
+    <section id="onboard" hidden>
+      <div id="obPick" class="ob-step">
+        <h1 class="logo">Doggogotchi</h1>
+        <p class="ob-sub">Choose your new friend</p>
+        <div id="carousel" class="carousel"></div>
+        <button id="obNext" class="primary">Next</button>
+      </div>
+      <div id="obName" class="ob-step" hidden>
+        <div id="obPet" class="ob-pet"></div>
+        <label for="nameInput" class="ob-sub">Name your <span id="obBreed"></span></label>
+        <div class="name-row">
+          <input id="nameInput" maxlength="14" autocomplete="off" placeholder="Biscuit">
+          <button id="dice" aria-label="Random name">🎲</button>
+        </div>
+        <p id="nameErr" class="error"></p>
+        <div class="choices">
+          <button id="obBack">Back</button>
+          <button id="obAdopt" class="primary">Adopt</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main game -->
+    <section id="game" hidden>
+      <header class="topbar">
+        <div class="nameblock">
+          <span id="petName" class="pet-name"></span>
+          <span id="stageBadge" class="badge"></span>
+        </div>
+        <div class="topright">
+          <span id="bond" class="bond" title="Bond"></span>
+          <button id="btnSettings" class="icon-btn" aria-label="Settings">⚙️</button>
+        </div>
+      </header>
+      <div id="hud" class="hud"></div>
+
+      <div id="scene" class="scene">
+        <div id="bg" class="bg"></div>
+        <div id="poops" class="poops"></div>
+        <div id="petWrap" class="pet-wrap">
+          <div id="bubble" class="bubble"></div>
+          <div id="pet" class="pet"></div>
+          <div id="front" class="front"></div>
+        </div>
+        <div class="dark"></div>
+        <div id="fx" class="fx-layer"></div>
+        <div id="mini" class="mini"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </div>
+
+      <nav id="actions" class="actions">
+        <button data-action="feed"><span class="ico">🍖</span><span class="lbl">Feed</span></button>
+        <button data-action="play"><span class="ico">🎾</span><span class="lbl">Play</span></button>
+        <button data-action="potty"><span class="ico">🌳</span><span class="lbl">Potty</span></button>
+        <button data-action="clean"><span class="ico">🧽</span><span class="lbl">Clean</span></button>
+        <button data-action="sleep" id="btnSleep"><span class="ico">💤</span><span class="lbl">Sleep</span></button>
+        <button data-action="medicine" id="btnMedicine" class="med" hidden><span class="ico">💊</span><span class="lbl">Medicine</span></button>
+      </nav>
+    </section>
+
+    <div id="sheet" class="sheet">
+      <div id="sheetBackdrop" class="sheet-backdrop"></div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+    <div id="debug" class="debug" hidden></div>
+  </main>
+
+  <script src="js/core.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

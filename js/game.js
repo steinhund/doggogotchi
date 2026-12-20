@@ -1,0 +1,661 @@
+'use strict';
+// UI, actions, mini-game, onboarding, settings and the game loop.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const S = G.scene;
+  const clamp = G.clamp;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const pet = () => G.state.pet;
+
+  const ui = {
+    busy: false, override: null, pose: null, outside: false,
+    lastKey: '', lastBg: '', bubbleText: '', bubbleUntil: 0,
+    lastZ: 0, lastPetTap: 0, stubbornUsed: false, loop: null, saveCount: 0, joyT: 0,
+  };
+
+  const GAUGES = [
+    ['hunger', '🍖', 'Food'], ['fun', '🎾', 'Fun'], ['energy', '⚡', 'Energy'],
+    ['hygiene', '🛁', 'Clean'], ['bladder', '🌳', 'Potty'],
+  ];
+  const NEED_EMOJI = { hunger: '🍖', fun: '🎾', energy: '💤', hygiene: '🛁', bladder: '🌳' };
+
+  // ================= boot =================
+  function boot() {
+    if (new URLSearchParams(location.search).has('debug')) setupDebug();
+    G.state = G.load();
+    if (!G.state) return showOnboarding();
+    G.catchUp(G.state, G.now());
+    G.events.length = 0; // offline events are summarised below instead of replayed
+    startGame(true);
+  }
+
+  function startGame(returning) {
+    $('onboard').hidden = true;
+    $('game').hidden = false;
+    buildHud();
+    ui.lastKey = ''; ui.lastBg = '';
+    render();
+    if (!ui.loop) ui.loop = setInterval(tick, 1000);
+    const p = pet();
+    if (returning && p.flags.lonely) {
+      say('I missed you!', 4000);
+      petAnim('anim-jump', 900);
+      toast(`${p.name} missed you! Some cuddles and care will cheer them up.`);
+    } else if (returning && p.poops.length) {
+      toast('Oops, there was an accident while you were away.');
+    }
+  }
+
+  function tick() {
+    if (!G.state) return;
+    G.catchUp(G.state, G.now());
+    const st = G.stageOf(pet()), order = ['baby', 'kid', 'adult'];
+    if (order.indexOf(st) > order.indexOf(pet().stage)) { pet().stage = st; G.events.push('grew'); }
+    handleEvents();
+    render();
+    if (++ui.saveCount % 30 === 0) G.save();
+  }
+
+  function handleEvents() {
+    if (ui.busy || !G.events.length) return;
+    const evs = G.events.splice(0);
+    const p = pet();
+    for (const e of new Set(evs)) {
+      if (e === 'accident') { S.sfx('sad'); say('Oops… sorry!', 3000); }
+      if (e === 'sick') toast(`${p.name} isn't feeling well. Some medicine 💊 will help.`);
+      if (e === 'cured') { S.sfx('sparkle'); S.burst('sparkle', 50, 50, 8, 30); toast(`${p.name} feels all better! ✨`); }
+      if (e === 'woke') { say('Good morning!', 3000); petAnim('anim-stretch', 900); }
+      if (e === 'cheered') { S.burst('heart', 50, 45, 6, 24); say("Yay, you're here!", 3000); }
+      if (e === 'grew') celebrate();
+    }
+  }
+
+  // ================= rendering =================
+  function buildHud() {
+    $('hud').innerHTML = GAUGES.map(([k, icon, label]) =>
+      `<div class="gauge" id="g-${k}" title="${label}"><div class="ring"><span>${icon}</span></div><small>${label}</small></div>`
+    ).join('');
+  }
+
+  function render() {
+    const p = pet(), s = p.stats;
+    $('petName').textContent = p.name;
+    $('stageBadge').textContent = `${G.STAGES[p.stage]} · day ${Math.floor(G.ageDays(p)) + 1}`;
+    $('bond').textContent = `❤ ${Math.round(s.bond)}`;
+
+    for (const [k] of GAUGES) {
+      const v = Math.round(k === 'bladder' ? 100 - s.bladder : s[k]);
+      const el = $('g-' + k);
+      el.style.setProperty('--v', v);
+      el.classList.toggle('low', v < G.LOW);
+      el.classList.toggle('mid', v >= G.LOW && v < 60);
+    }
+
+    const hour = new Date(G.now()).getHours();
+    const bgKey = (ui.outside ? 'g' : 'r') + hour;
+    if (bgKey !== ui.lastBg) {
+      $('bg').innerHTML = ui.outside ? S.garden(hour) : S.room(hour);
+      ui.lastBg = bgKey;
+    }
+    $('scene').classList.toggle('lights-off', p.flags.asleep && !ui.outside);
+    $('scene').classList.toggle('outside', ui.outside);
+
+    const mood = ui.override || G.mood(p);
+    const opt = {
+      pose: ui.pose || (p.flags.asleep ? 'lie' : 'sit'),
+      chubby: G.isChubby(p),
+      dirty: s.hygiene < G.LOW,
+      buddy: G.isBestBuddy(p),
+      scarf: G.state.settings.scarf,
+    };
+    const key = [p.species, p.stage, mood, opt.pose, opt.chubby, opt.dirty, opt.buddy, opt.scarf].join('|');
+    if (key !== ui.lastKey) {
+      $('pet').innerHTML = G.art.build(p.species, p.stage, mood, opt);
+      $('petWrap').dataset.mood = mood;
+      ui.lastKey = key;
+    }
+
+    renderPoops();
+
+    // speech bubble
+    let text = Date.now() < ui.bubbleUntil ? ui.bubbleText : G.bubbleText(p);
+    if (ui.outside || (p.flags.asleep && Date.now() >= ui.bubbleUntil) || (ui.busy && Date.now() >= ui.bubbleUntil)) text = '';
+    const b = $('bubble');
+    if (b.textContent !== text) b.textContent = text;
+    b.classList.toggle('show', !!text);
+
+    // floating Zzz while asleep
+    if (p.flags.asleep && !ui.busy && Date.now() - ui.lastZ > 1500) {
+      ui.lastZ = Date.now();
+      S.fx('<span class="fx-z">z</span>', 58 + Math.random() * 6, 58, { cls: 'fx-zz' });
+    }
+
+    // action bar
+    $('btnMedicine').hidden = !(p.flags.sick && !p.flags.medicine);
+    $('btnSleep').querySelector('.ico').textContent = p.flags.asleep ? '☀️' : '💤';
+    $('btnSleep').querySelector('.lbl').textContent = p.flags.asleep ? 'Wake' : 'Sleep';
+    $('actions').classList.toggle('asleep', p.flags.asleep);
+
+    // tab title
+    const need = G.needs(p)[0];
+    const title = p.flags.sick ? `🤒 ${p.name} feels sick` : need ? `${NEED_EMOJI[need]} ${p.name} needs you` : `${p.name} · Doggogotchi`;
+    if (document.title !== title) document.title = title;
+  }
+
+  function renderPoops() {
+    const layer = $('poops'), p = pet();
+    const ids = new Set(p.poops.map((x) => String(x.id)));
+    for (const el of [...layer.children]) if (!ids.has(el.dataset.id) && !el.classList.contains('gone')) el.remove();
+    for (const poop of p.poops) {
+      if (layer.querySelector(`[data-id="${poop.id}"]`)) continue;
+      const el = document.createElement('button');
+      el.className = 'poop';
+      el.dataset.id = poop.id;
+      el.setAttribute('aria-label', 'Clean up the mess');
+      el.style.left = poop.x * 100 + '%';
+      el.style.bottom = 4 + ((poop.x * 1000) % 7) + '%';
+      el.innerHTML = S.props.poop();
+      el.addEventListener('click', () => scoop(poop.id));
+      layer.appendChild(el);
+    }
+  }
+
+  // ================= helpers =================
+  function say(text, ms = 2500) {
+    ui.bubbleText = text;
+    ui.bubbleUntil = Date.now() + ms;
+    if (G.state) render();
+  }
+  let toastT;
+  function toast(text, ms = 3200) {
+    const t = $('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove('show'), ms);
+  }
+  function setMood(m) { ui.override = m; render(); }
+  function petAnim(cls, ms) {
+    const w = $('petWrap');
+    w.classList.remove(cls);
+    void w.offsetWidth; // restart the animation
+    w.classList.add(cls);
+    return wait(ms).then(() => w.classList.remove(cls));
+  }
+  async function run(fn) {
+    ui.busy = true;
+    document.body.classList.add('busy');
+    try { await fn(); } finally {
+      ui.busy = false; ui.override = null; ui.pose = null;
+      document.body.classList.remove('busy');
+      render(); G.save();
+    }
+  }
+  function front(html, cls) {
+    const f = $('front');
+    f.innerHTML = html || '';
+    f.className = 'front' + (cls ? ' show ' + cls : '');
+  }
+  function add(k, v) { const s = pet().stats; s[k] = clamp(s[k] + v); }
+
+  // ================= actions =================
+  const ACTIONS = {
+    feed: () => openSheet(`<h3>Feed ${esc(pet().name)}</h3>
+      <div class="choices">
+        <button class="choice" data-feed="meal"><span class="big">🥣</span>Meal<small>Fills the tummy</small></button>
+        <button class="choice" data-feed="treat"><span class="big">🦴</span>Treat<small>A little snack, +fun</small></button>
+      </div>`),
+    play: doPlay,
+    potty: doPotty,
+    clean: () => {
+      const n = pet().poops.length;
+      openSheet(`<h3>Clean up</h3>
+      <div class="choices">
+        <button class="choice" data-clean="bath"><span class="big">🛁</span>Bath<small>Squeaky clean</small></button>
+        <button class="choice" data-clean="scoop" ${n ? '' : 'data-empty="1"'}><span class="big">🧹</span>Scoop<small>${n ? `${n} mess${n > 1 ? 'es' : ''} to clean` : 'All tidy'}</small></button>
+      </div>`);
+    },
+    sleep: doSleep,
+    medicine: doMedicine,
+  };
+
+  function onAction(name) {
+    if (ui.busy) return;
+    const p = pet();
+    S.sfx('tap');
+    if (p.flags.asleep && name !== 'sleep') {
+      toast(`Shh… ${p.name} is sleeping. Wake them up first.`);
+      return;
+    }
+    ACTIONS[name]();
+  }
+
+  async function feed(kind) {
+    const p = pet(), s = p.stats, sp = G.SPECIES[p.species];
+    if (kind === 'meal' && s.hunger >= 92) { say("I'm full!"); petAnim('anim-no', 700); return; }
+    await run(async () => {
+      const need = s.hunger < 60;
+      if (kind === 'meal') front(S.props.bowl(true), 'bowl');
+      else S.fx(S.props.treat(), 20, 30, { cls: 'fx-toss', size: 54 });
+      await wait(kind === 'meal' ? 350 : 700);
+      setMood('eat');
+      $('petWrap').classList.add('anim-eat');
+      S.sfx('eat');
+      S.burst('crumb', 50, 70, 5, 24, 'fx-crumb');
+      await wait(1500);
+      $('petWrap').classList.remove('anim-eat');
+      if (kind === 'meal') {
+        add('hunger', 40); add('bladder', 15);
+        front(S.props.bowl(false), 'bowl');
+        S.label('+40 🍖', 56, 40);
+      } else {
+        const t = G.now();
+        p.treats = p.treats.filter((x) => t - x < 6 * G.HOUR).concat(t);
+        add('hunger', 12); add('fun', Math.round(10 * (sp.treatFun || 1))); add('bladder', 5);
+        S.label('+fun 🦴', 56, 40);
+        if (p.treats.length >= 4 && !G.isChubby(p)) {
+          p.chubbyUntil = t + 6 * G.HOUR;
+          toast(`${p.name} is a bit chubby from all those treats! (It wears off.)`);
+        }
+      }
+      setMood('joy'); S.sfx('happy');
+      G.interact(p, need ? 1 : 0.3);
+      await wait(900);
+      front();
+    });
+  }
+
+  async function doPlay() {
+    const p = pet(), sp = G.SPECIES[p.species];
+    if (p.flags.sick) { say("I'm too sick to play…"); return; }
+    if (p.stats.energy < 15) { say('Too tired… nap first?'); petAnim('anim-no', 700); return; }
+    if (sp.stubborn && !ui.stubbornUsed && Math.random() < 0.3) {
+      ui.stubbornUsed = true; say('Hmph. Not now.'); petAnim('anim-no', 700); return;
+    }
+    ui.stubbornUsed = false;
+    await run(() => minigame(sp));
+  }
+
+  function minigame(sp) {
+    return new Promise((resolve) => {
+      const capy = !!sp.chill, total = 5, mini = $('mini');
+      let round = 0, caught = 0, finished = false;
+      mini.innerHTML = `<div class="mini-hud"><span>${capy ? 'Pop the bubbles!' : 'Catch the ball!'} <b id="miniScore">0 / ${total}</b></span><button id="miniQuit">Done</button></div>`;
+      mini.classList.add('on');
+      if (capy) { front(S.props.pool(), 'pool'); $('scene').classList.add('spa'); }
+      $('miniQuit').onclick = finish;
+      setTimeout(next, 500);
+
+      function next() {
+        if (finished) return;
+        if (round >= total) return finish();
+        round++;
+        spawn();
+      }
+      function spawn() {
+        const el = document.createElement('button');
+        el.className = 'target ' + (capy ? 't-bubble' : 't-ball');
+        el.setAttribute('aria-label', capy ? 'Bubble' : 'Ball');
+        el.innerHTML = capy ? S.props.bubble() : S.props.ball();
+        const x = 10 + Math.random() * 72;
+        el.style.left = x + '%';
+        el.style.animationDuration = Math.max(1.2, 2.2 - round * 0.18) + 's';
+        let hit = false;
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          if (hit || finished) return;
+          hit = true; caught++;
+          el.style.top = getComputedStyle(el).top; // freeze where it was caught
+          el.style.animationDuration = '';
+          el.classList.add('hit');
+          S.sfx('pop');
+          $('miniScore').textContent = `${caught} / ${total}`;
+          const r = el.getBoundingClientRect(), sr = $('scene').getBoundingClientRect();
+          const fy = ((r.top + r.height / 2 - sr.top) / sr.height) * 100;
+          S.burst(capy ? 'bubble' : 'sparkle', x + 4, fy, 4, 10);
+          setMood('joy');
+          $('petWrap').style.setProperty('--tx', (x - 46) * 1.2 + '%');
+          petAnim(capy ? 'anim-bob' : 'anim-hop', 650);
+          setTimeout(() => { el.remove(); ui.override = null; render(); next(); }, 500);
+        });
+        el.addEventListener('animationend', () => {
+          if (hit) return;
+          el.remove();
+          if (!finished) { S.label(capy ? 'floated away' : 'missed!', x, 72); next(); }
+        });
+        mini.appendChild(el);
+      }
+      function finish() {
+        if (finished) return;
+        finished = true;
+        mini.querySelectorAll('.target').forEach((t) => t.remove());
+        mini.classList.remove('on');
+        mini.innerHTML = '';
+        const p = pet();
+        const gain = Math.round((caught * 7 + 5) * (sp.playBoost || 1));
+        add('fun', gain); add('energy', -(4 + round * 2)); add('hunger', -3);
+        G.interact(p, round > 0 ? 1 : 0);
+        S.label(`+${gain} 🎾`, 50, 40);
+        setMood('joy'); S.sfx('happy');
+        if (round > 0) toast(caught === total ? 'Perfect game! 🏆' : `${caught} of ${total}. Good fun!`);
+        setTimeout(() => {
+          $('scene').classList.remove('spa');
+          front();
+          resolve();
+        }, 1000);
+      }
+    });
+  }
+
+  async function doPotty() {
+    await run(async () => {
+      const p = pet(), w = $('petWrap');
+      const need = p.stats.bladder > 50;
+      $('scene').classList.add('fade');
+      await wait(300);
+      ui.outside = true; render();
+      $('scene').classList.remove('fade');
+      await wait(300);
+      w.classList.add('walking');
+      w.style.setProperty('--walk', '62%');
+      await wait(1000);
+      w.classList.remove('walking');
+      setMood('joy');
+      S.burst('sparkle', 72, 66, 5, 16);
+      S.label('Ahh, relief!', 66, 44);
+      S.sfx('sparkle');
+      p.stats.bladder = 0; add('fun', 5);
+      G.interact(p, need ? 1 : 0.3);
+      await wait(1100);
+      ui.override = null;
+      w.classList.add('walking');
+      w.style.setProperty('--walk', '0%');
+      await wait(1000);
+      w.classList.remove('walking');
+      $('scene').classList.add('fade');
+      await wait(300);
+      ui.outside = false; render();
+      $('scene').classList.remove('fade');
+    });
+  }
+
+  function scoop(id) {
+    if (ui.busy) return;
+    const p = pet();
+    const i = p.poops.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    const poop = p.poops[i];
+    p.poops.splice(i, 1);
+    const el = $('poops').querySelector(`[data-id="${id}"]`);
+    if (el) { el.classList.add('gone'); setTimeout(() => el.remove(), 500); }
+    S.burst('sparkle', poop.x * 100 + 3, 86, 4, 10);
+    S.sfx('sparkle');
+    add('hygiene', 5);
+    G.interact(p, 0.5);
+    if (!p.poops.length) say('Thank you!');
+    render(); G.save();
+  }
+
+  async function scoopAll() {
+    const ids = pet().poops.map((x) => x.id);
+    if (!ids.length) { say('All tidy already!'); return; }
+    for (const id of ids) { scoop(id); await wait(250); }
+  }
+
+  async function bath() {
+    await run(async () => {
+      const p = pet();
+      const need = p.stats.hygiene < 60;
+      front(S.props.tub(), 'tub');
+      $('scene').classList.add('in-tub');
+      await wait(400);
+      setMood('joy');
+      for (let i = 0; i < 14; i++) {
+        S.fx('bubble', 28 + Math.random() * 44, 50 + Math.random() * 18, { cls: 'fx-bubble', delay: i * 0.12, size: 16 + Math.random() * 16 });
+        if (i % 4 === 0) setTimeout(() => S.sfx('pop'), i * 120);
+      }
+      await wait(2000);
+      front();
+      $('scene').classList.remove('in-tub');
+      p.stats.hygiene = 100;
+      render();
+      S.burst('drop', 50, 52, 8, 40, 'fx-splash');
+      await petAnim('anim-shake', 800);
+      S.burst('sparkle', 50, 45, 5, 30);
+      S.label('Squeaky clean!', 50, 36);
+      S.sfx('sparkle');
+      G.interact(p, need ? 1 : 0.3);
+      await wait(700);
+    });
+  }
+
+  async function doSleep() {
+    const p = pet();
+    if (!p.flags.asleep) {
+      await run(async () => {
+        setMood('sleepy');
+        await petAnim('anim-yawn', 800);
+        G.fallAsleep(p);
+        G.interact(p, p.stats.energy < 60 ? 1 : 0.3);
+      });
+    } else {
+      await run(async () => {
+        G.wakeUp(p);
+        p.lastInteractionAt = G.now();
+        setMood('joy');
+        await petAnim('anim-stretch', 900);
+        say(G.isNight(G.now(), G.state.settings) ? 'Is it morning yet?' : 'Good morning!');
+      });
+    }
+  }
+
+  async function doMedicine() {
+    await run(async () => {
+      const p = pet();
+      S.fx(S.props.pill(), 20, 30, { cls: 'fx-toss', size: 44 });
+      await wait(700);
+      setMood('yuck'); S.sfx('sad');
+      await petAnim('anim-shake', 700);
+      p.flags.medicine = true;
+      setMood('joy');
+      S.burst('sparkle', 50, 45, 6, 30);
+      say('Yuck! …thank you.', 3000);
+      toast('Now let them rest a little 💤');
+      G.interact(p, 1);
+      await wait(800);
+    });
+  }
+
+  function onPetTap(e) {
+    if (ui.busy || !G.state) return;
+    const p = pet();
+    const r = $('scene').getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 100, y = ((e.clientY - r.top) / r.height) * 100;
+    if (p.flags.asleep) { say('Zzz… five more minutes…', 2000); return; }
+    S.burst('heart', x, y - 4, 3, 10);
+    S.sfx('tap');
+    setMood('joy');
+    clearTimeout(ui.joyT);
+    ui.joyT = setTimeout(() => { if (!ui.busy) { ui.override = null; render(); } }, 900);
+    petAnim('anim-wiggle', 500);
+    const t = G.now();
+    if (t - ui.lastPetTap > 1500) { add('fun', 3); G.interact(p, 0.5); }
+    ui.lastPetTap = t;
+  }
+
+  async function celebrate() {
+    await run(async () => {
+      const p = pet();
+      S.sfx('grow');
+      $('scene').classList.add('flash');
+      S.burst('sparkle', 50, 45, 14, 60);
+      setMood('joy');
+      ui.lastKey = '';
+      render();
+      await petAnim('anim-jump', 900);
+      toast(`🎉 ${p.name} grew up! Now a ${G.STAGES[p.stage]}.`, 4500);
+      await wait(800);
+      $('scene').classList.remove('flash');
+    });
+  }
+
+  // ================= sheet (menus + settings) =================
+  function openSheet(html) {
+    $('sheetBody').innerHTML = html;
+    $('sheet').classList.add('open');
+  }
+  function closeSheet() { $('sheet').classList.remove('open'); }
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+  const SCARVES = ['#E8637A', '#5DCAA5', '#85B7EB', '#AFA9EC', '#F6C945'];
+
+  function openSettings() {
+    const p = pet(), st = G.state.settings;
+    const hours = (sel) => Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === sel ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
+    const buddy = G.isBestBuddy(p) ? 'Best Buddy 👑' : p.stage === 'adult' ? `Bond ${Math.round(p.stats.bond)} / 70 for Best Buddy` : p.stage === 'kid' ? 'Becomes an adult around day 4' : 'Becomes a kid around day 2';
+    openSheet(`<h3>Settings</h3>
+      <div class="info"><b>${esc(p.name)}</b> · ${G.SPECIES[p.species].name} · ${G.STAGES[p.stage]} · day ${Math.floor(G.ageDays(p)) + 1}<br><small>${buddy}</small></div>
+      <label class="row-set"><span>Sound</span><input type="checkbox" id="setSound" ${st.sound ? 'checked' : ''}></label>
+      <div class="row-set"><span>Night time</span><span><select id="setNs">${hours(st.nightStart)}</select> to <select id="setNe">${hours(st.nightEnd)}</select></span></div>
+      <div class="row-set"><span>Bandana colour<br><small>Worn by adults</small></span><span class="swatches">${SCARVES.map((c) => `<button class="sw ${c === st.scarf ? 'on' : ''}" data-scarf="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</span></div>
+      <div class="row-set"><span>Name</span><span class="name-row"><input id="setName" maxlength="14" value="${esc(p.name)}"><button id="setNameSave">Save</button></span></div>
+      <p class="error" id="setErr"></p>
+      <button class="danger" id="setAdopt">Adopt a new pet…</button>`);
+  }
+
+  function onSheetClick(e) {
+    const t = e.target.closest('button');
+    if (!t) return;
+    if (t.dataset.feed) { closeSheet(); feed(t.dataset.feed); }
+    else if (t.dataset.clean) {
+      closeSheet();
+      if (t.dataset.clean === 'bath') bath();
+      else scoopAll();
+    } else if (t.dataset.scarf) {
+      G.state.settings.scarf = t.dataset.scarf;
+      document.querySelectorAll('.sw').forEach((s) => s.classList.toggle('on', s === t));
+      ui.lastKey = ''; render(); G.save();
+    } else if (t.id === 'setNameSave') {
+      const v = $('setName').value.trim();
+      if (!v) { $('setErr').textContent = 'Give your pet a name.'; return; }
+      pet().name = v; G.save(); render(); toast('Name saved');
+      $('setErr').textContent = '';
+    } else if (t.id === 'setAdopt') {
+      openSheet(`<h3>Adopt a new pet?</h3>
+        <p>${esc(pet().name)} will move in with grandma, where they'll be spoiled forever. You'll start again with a new baby. This can't be undone.</p>
+        <div class="choices"><button id="adoptNo">Keep ${esc(pet().name)}</button><button class="danger" id="adoptYes">Adopt new pet</button></div>`);
+    } else if (t.id === 'adoptNo') closeSheet();
+    else if (t.id === 'adoptYes') {
+      localStorage.removeItem(G.KEY);
+      G.state = null;
+      closeSheet();
+      showOnboarding();
+    }
+  }
+  function onSheetChange(e) {
+    const st = G.state.settings;
+    if (e.target.id === 'setSound') { st.sound = e.target.checked; S.sfx('happy'); }
+    if (e.target.id === 'setNs') st.nightStart = Number(e.target.value);
+    if (e.target.id === 'setNe') st.nightEnd = Number(e.target.value);
+    G.save();
+  }
+
+  // ================= onboarding =================
+  let chosen = 'corgi';
+  function showOnboarding() {
+    $('game').hidden = true;
+    $('onboard').hidden = false;
+    document.title = 'Doggogotchi';
+    $('obPick').hidden = false;
+    $('obName').hidden = true;
+    $('carousel').innerHTML = Object.entries(G.SPECIES).map(([k, sp]) =>
+      `<button class="pick ${k === chosen ? 'on' : ''}" data-sp="${k}">
+        <div class="pick-art">${G.art.build(k, 'baby', 'happy')}</div>
+        <b>${sp.name}</b><small>${sp.blurb}</small></button>`).join('');
+  }
+  function onPick(e) {
+    const b = e.target.closest('.pick');
+    if (!b) return;
+    chosen = b.dataset.sp;
+    document.querySelectorAll('.pick').forEach((x) => x.classList.toggle('on', x === b));
+  }
+  function toNaming() {
+    $('obPick').hidden = true;
+    $('obName').hidden = false;
+    $('obPet').innerHTML = G.art.build(chosen, 'baby', 'joy');
+    $('obBreed').textContent = G.SPECIES[chosen].name;
+    $('nameInput').value = '';
+    $('nameErr').textContent = '';
+    randomName();
+  }
+  function randomName() {
+    const names = G.SPECIES[chosen].names;
+    let n;
+    do { n = names[Math.floor(Math.random() * names.length)]; } while (names.length > 1 && n === $('nameInput').value);
+    $('nameInput').value = n;
+    $('nameErr').textContent = '';
+  }
+  function adopt() {
+    const name = $('nameInput').value.trim();
+    if (!name) { $('nameErr').textContent = 'Give your pet a name.'; return; }
+    G.state = G.newState(chosen, name);
+    G.save();
+    startGame(false);
+    setTimeout(() => {
+      say(`Hi! I'm ${name}! Tap me!`, 4500);
+      toast('Use the buttons below to look after my needs.', 4500);
+    }, 400);
+  }
+
+  // ================= debug panel (?debug=1) =================
+  function setupDebug() {
+    const d = $('debug');
+    d.hidden = false;
+    d.innerHTML = `<b>Debug</b>
+      <button data-d="h1">+1 h</button><button data-d="h6">+6 h</button><button data-d="d1">+1 day</button>
+      <button data-d="full">Fill stats</button><button data-d="low">Low stats</button>
+      <button data-d="sick">Make sick</button><button data-d="poop">Add poop</button><button data-d="bond">Bond 100</button>
+      <button data-d="reset">Reset time</button>`;
+    d.addEventListener('click', (e) => {
+      const a = e.target.dataset.d;
+      if (!a || !G.state) return;
+      const p = pet(), s = p.stats;
+      const skip = (ms) => { G.debugOffset += ms; localStorage.setItem('doggogotchi.debugOffset', G.debugOffset); };
+      if (a === 'h1') skip(G.HOUR);
+      if (a === 'h6') skip(6 * G.HOUR);
+      if (a === 'd1') skip(G.DAY);
+      if (a === 'full') Object.assign(s, { hunger: 100, fun: 100, energy: 100, hygiene: 100, bladder: 0 });
+      if (a === 'low') Object.assign(s, { hunger: 20, fun: 20, energy: 25, hygiene: 20, bladder: 80 });
+      if (a === 'sick') { p.flags.sick = true; p.flags.medicine = false; G.events.push('sick'); }
+      if (a === 'poop') G.accident(G.state, G.now());
+      if (a === 'bond') s.bond = 100;
+      if (a === 'reset') { G.debugOffset = 0; localStorage.removeItem('doggogotchi.debugOffset'); G.state.lastTickAt = Math.min(G.state.lastTickAt, G.now()); }
+      ui.lastKey = '';
+      tick();
+      G.save();
+    });
+  }
+
+  // ================= wiring =================
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-action]').forEach((b) => b.addEventListener('click', () => onAction(b.dataset.action)));
+    $('pet').addEventListener('pointerdown', onPetTap);
+    $('btnSettings').addEventListener('click', () => !ui.busy && openSettings());
+    $('sheetBackdrop').addEventListener('click', closeSheet);
+    $('sheetBody').addEventListener('click', onSheetClick);
+    $('sheetBody').addEventListener('change', onSheetChange);
+    $('carousel').addEventListener('click', onPick);
+    $('obNext').addEventListener('click', toNaming);
+    $('obBack').addEventListener('click', showOnboarding);
+    $('dice').addEventListener('click', randomName);
+    $('obAdopt').addEventListener('click', adopt);
+    $('nameInput').addEventListener('input', () => { $('nameErr').textContent = ''; });
+    $('nameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') adopt(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) G.save();
+      else tick();
+    });
+    window.addEventListener('pagehide', G.save);
+    boot();
+  });
+})();
