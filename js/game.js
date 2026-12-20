@@ -706,42 +706,155 @@
 
   // ================= onboarding =================
   let chosen = 'corgi';
+  const TRAITS = {
+    corgi: { bg: '#FFE3C2', tags: ['🦴 Treat lover', '🍖 Always hungry'] },
+    shiba: { bg: '#FFD9BF', tags: ['😤 Stubborn', '✨ Proud'] },
+    dachshund: { bg: '#F2D3C0', tags: ['😴 Sleepy', '🌭 Extra long'] },
+    golden: { bg: '#FFEFC2', tags: ['🎾 Super playful', '💛 Friendly'] },
+    capybara: { bg: '#E6DCCB', tags: ['♨️ Hot springs', '🧘 Very chill'] },
+  };
+  const SPECIES_KEYS = () => Object.keys(G.SPECIES);
+
+  function obBurst(kind, n, x = 50, y = 45) {
+    const layer = $('obFx');
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('div');
+      el.className = 'ob-p ob-' + kind;
+      el.style.left = x + (Math.random() - 0.5) * 30 + '%';
+      el.style.top = y + (Math.random() - 0.5) * 10 + '%';
+      el.style.setProperty('--dx', (Math.random() - 0.5) * 160 + 'px');
+      el.style.setProperty('--dy', -(60 + Math.random() * 120) + 'px');
+      el.style.setProperty('--r', (Math.random() - 0.5) * 120 + 'deg');
+      el.style.animationDelay = Math.random() * 0.25 + 's';
+      if (kind === 'confetti') el.style.background = ['#E8637A', '#F6C945', '#5DCAA5', '#85B7EB', '#AFA9EC'][i % 5];
+      else el.innerHTML = S.icons[kind] || '';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1800);
+    }
+  }
+
   function showOnboarding() {
     $('game').hidden = true;
     $('onboard').hidden = false;
     document.title = 'Doggogotchi';
-    $('obPick').hidden = false;
-    $('obName').hidden = true;
-    $('carousel').innerHTML = Object.entries(G.SPECIES).map(([k, sp]) =>
-      `<button class="pick ${k === chosen ? 'on' : ''}" data-sp="${k}">
-        <div class="pick-art">${G.art.build(k, 'baby', 'happy')}</div>
-        <b>${sp.name}</b><small>${sp.blurb}</small></button>`).join('');
+    $('obBg').innerHTML = S.onboardBg();
+    $('logo').innerHTML = [...'Doggogotchi'].map((c, i) => `<span class="lt ${i >= 5 ? 'alt' : ''}" style="--i:${i}">${c}</span>`).join('') +
+      `<svg class="logo-paw" viewBox="0 0 40 40" aria-hidden="true"><g fill="#E8637A" stroke="#5b3a29" stroke-width="2.5"><ellipse cx="20" cy="27" rx="10" ry="8"/><circle cx="9" cy="15" r="4.5"/><circle cx="17" cy="9" r="4.5"/><circle cx="26" cy="10" r="4.5"/><circle cx="33" cy="17" r="4.5"/></g></svg>`;
+    showStep('obPick');
+    $('carousel').innerHTML = SPECIES_KEYS().map((k) => {
+      const sp = G.SPECIES[k], t = TRAITS[k];
+      return `<button class="pick" data-sp="${k}" style="--card:${t.bg}" aria-label="${sp.name}">
+        <div class="pick-art"><div class="pick-sun"></div><div class="pick-svg"></div></div>
+        <b>${sp.name}</b><small>${sp.blurb}</small>
+        <div class="chips">${t.tags.map((x) => `<span>${x}</span>`).join('')}</div></button>`;
+    }).join('');
+    $('obDots').innerHTML = SPECIES_KEYS().map((k) => `<button class="dot" data-sp="${k}" aria-label="${G.SPECIES[k].name}"></button>`).join('');
+    selectPet(chosen, false);
+    requestAnimationFrame(() => centerCard(chosen, 'instant'));
+  }
+  function showStep(id) {
+    ['obPick', 'obName'].forEach((x) => { $(x).hidden = x !== id; });
+    $(id).classList.remove('enter'); void $(id).offsetWidth; $(id).classList.add('enter');
+  }
+  function selectPet(k, sound = true) {
+    if (!G.SPECIES[k]) return;
+    const changed = k !== chosen;
+    chosen = k;
+    document.querySelectorAll('.pick').forEach((x) => {
+      const on = x.dataset.sp === k;
+      const want = on ? 'joy' : 'happy';
+      if (x.classList.contains('on') !== on || !x.dataset.mood) {
+        x.querySelector('.pick-svg').innerHTML = G.art.build(x.dataset.sp, 'baby', want);
+        x.dataset.mood = want;
+      }
+      x.classList.toggle('on', on);
+    });
+    document.querySelectorAll('.dot').forEach((d) => d.classList.toggle('on', d.dataset.sp === k));
+    if (changed && sound) S.sfx('tap');
+  }
+  function centerCard(k, behavior = 'smooth') {
+    const c = $('carousel'), card = c.querySelector(`[data-sp="${k}"]`);
+    if (card) c.scrollTo({ left: card.offsetLeft - (c.clientWidth - card.offsetWidth) / 2, behavior });
+  }
+  function onCarouselScroll() {
+    clearTimeout(ui.obScrollT);
+    ui.obScrollT = setTimeout(() => {
+      const c = $('carousel'), mid = c.scrollLeft + c.clientWidth / 2;
+      let best = null, bd = 1e9;
+      c.querySelectorAll('.pick').forEach((x) => { const d = Math.abs(x.offsetLeft + x.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = x; } });
+      if (best) selectPet(best.dataset.sp);
+    }, 90);
+  }
+  function stepPet(dir) {
+    const ks = SPECIES_KEYS(), i = (ks.indexOf(chosen) + dir + ks.length) % ks.length;
+    selectPet(ks[i]); centerCard(ks[i]);
   }
   function onPick(e) {
-    const b = e.target.closest('.pick');
+    const b = e.target.closest('.pick, .dot');
     if (!b) return;
-    chosen = b.dataset.sp;
-    document.querySelectorAll('.pick').forEach((x) => x.classList.toggle('on', x === b));
+    if (b.classList.contains('pick') && b.dataset.sp === chosen) { toNaming(); return; }
+    selectPet(b.dataset.sp); centerCard(b.dataset.sp);
+  }
+  function obPetMood(mood, ms) {
+    $('obPet').innerHTML = G.art.build(chosen, 'baby', mood);
+    clearTimeout(ui.obMoodT);
+    if (ms) ui.obMoodT = setTimeout(() => { $('obPet').innerHTML = G.art.build(chosen, 'baby', 'happy'); }, ms);
+  }
+  function obHop() {
+    const el = $('obPet');
+    el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
   }
   function toNaming() {
-    $('obPick').hidden = true;
-    $('obName').hidden = false;
-    $('obPet').innerHTML = G.art.build(chosen, 'baby', 'joy');
+    S.sfx('happy');
+    showStep('obName');
+    $('obName').style.setProperty('--card', TRAITS[chosen].bg);
+    obPetMood('joy', 1200);
     $('obBreed').textContent = G.SPECIES[chosen].name;
     $('nameInput').value = '';
     $('nameErr').textContent = '';
-    randomName();
+    randomName(true);
   }
-  function randomName() {
+  function updateTag() {
+    const v = $('nameInput').value.trim();
+    $('obTag').textContent = v || '…';
+    const t = $('obTag').parentElement;
+    t.classList.remove('swing'); void t.offsetWidth; t.classList.add('swing');
+  }
+  function randomName(quiet) {
     const names = G.SPECIES[chosen].names;
     let n;
     do { n = names[Math.floor(Math.random() * names.length)]; } while (names.length > 1 && n === $('nameInput').value);
     $('nameInput').value = n;
     $('nameErr').textContent = '';
+    updateTag();
+    if (quiet === true) return;
+    const d = $('dice');
+    d.classList.remove('roll'); void d.offsetWidth; d.classList.add('roll');
+    S.sfx('pop');
+    obPetMood('wow', 700);
+    obHop();
+    obBurst('heart', 3, 50, 38);
   }
-  function adopt() {
+  async function adopt() {
     const name = $('nameInput').value.trim();
-    if (!name) { $('nameErr').textContent = 'Give your pet a name.'; return; }
+    if (!name) {
+      $('nameErr').textContent = 'Give your pet a name.';
+      obPetMood('meh', 900);
+      const r = $('nameInput'); r.classList.remove('nope'); void r.offsetWidth; r.classList.add('nope');
+      return;
+    }
+    if (ui.adopting) return;
+    ui.adopting = true;
+    obPetMood('joy');
+    obHop();
+    S.sfx('grow');
+    obBurst('confetti', 30, 50, 40);
+    obBurst('heart', 6, 50, 38);
+    await wait(1100);
+    $('onboard').classList.add('leaving');
+    await wait(350);
+    $('onboard').classList.remove('leaving');
+    ui.adopting = false;
     G.state = G.newState(chosen, name);
     G.save();
     startGame(false);
@@ -789,11 +902,20 @@
     $('sheetBody').addEventListener('click', onSheetClick);
     $('sheetBody').addEventListener('change', onSheetChange);
     $('carousel').addEventListener('click', onPick);
+    $('obDots').addEventListener('click', onPick);
+    $('carousel').addEventListener('scroll', onCarouselScroll, { passive: true });
+    $('obPrev').addEventListener('click', () => stepPet(-1));
+    $('obNextPet').addEventListener('click', () => stepPet(1));
     $('obNext').addEventListener('click', toNaming);
-    $('obBack').addEventListener('click', showOnboarding);
+    $('obBack').addEventListener('click', () => { S.sfx('tap'); showOnboarding(); });
     $('dice').addEventListener('click', randomName);
     $('obAdopt').addEventListener('click', adopt);
-    $('nameInput').addEventListener('input', () => { $('nameErr').textContent = ''; });
+    $('obPet').addEventListener('click', () => { obPetMood('joy', 800); obHop(); obBurst('heart', 3, 50, 38); S.sfx('tap'); });
+    $('nameInput').addEventListener('input', () => {
+      $('nameErr').textContent = '';
+      updateTag();
+      if ($('obPet').firstChild && !/wow/.test($('obPet').innerHTML.slice(0, 200))) obPetMood('wow', 600);
+    });
     $('nameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') adopt(); });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) G.save();

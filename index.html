@@ -11,29 +11,40 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <main id="app">
     <!-- First launch: choose and name a pet -->
     <section id="onboard" hidden>
+      <div id="obBg" class="ob-bg" aria-hidden="true"></div>
+      <div id="obFx" class="ob-fx" aria-hidden="true"></div>
       <div id="obPick" class="ob-step">
-        <h1 class="logo">Doggogotchi</h1>
+        <h1 id="logo" class="logo" aria-label="Doggogotchi">Doggogotchi</h1>
         <p class="ob-sub">Choose your new friend</p>
-        <div id="carousel" class="carousel"></div>
+        <div class="carousel-wrap">
+          <button id="obPrev" class="ob-arrow" aria-label="Previous pet">‹</button>
+          <div id="carousel" class="carousel"></div>
+          <button id="obNextPet" class="ob-arrow right" aria-label="Next pet">›</button>
+        </div>
+        <div id="obDots" class="ob-dots"></div>
         <button id="obNext" class="primary">Next</button>
       </div>
       <div id="obName" class="ob-step" hidden>
-        <div id="obPet" class="ob-pet"></div>
-        <label for="nameInput" class="ob-sub">Name your <span id="obBreed"></span></label>
+        <p class="ob-sub">Name your <span id="obBreed"></span></p>
+        <div class="ob-stage">
+          <div class="ob-spot"></div>
+          <div id="obPet" class="ob-pet"></div>
+        </div>
+        <div class="name-tag"><span id="obTag"></span></div>
         <div class="name-row">
-          <input id="nameInput" maxlength="14" autocomplete="off" placeholder="Biscuit">
+          <input id="nameInput" maxlength="14" autocomplete="off" placeholder="Biscuit" aria-label="Pet name">
           <button id="dice" aria-label="Random name">🎲</button>
         </div>
         <p id="nameErr" class="error"></p>
         <div class="choices">
           <button id="obBack">Back</button>
-          <button id="obAdopt" class="primary">Adopt</button>
+          <button id="obAdopt" class="primary">Adopt ❤</button>
         </div>
       </div>
     </section>
@@ -83,9 +94,9 @@
     <div id="debug" class="debug" hidden></div>
   </main>
 
-  <script src="js/core.js?v=5"></script>
-  <script src="js/art.js?v=5"></script>
-  <script src="js/scene.js?v=5"></script>
-  <script src="js/game.js?v=5"></script>
+  <script src="js/core.js?v=6"></script>
+  <script src="js/art.js?v=6"></script>
+  <script src="js/scene.js?v=6"></script>
+  <script src="js/game.js?v=6"></script>
 </body>
 </html>

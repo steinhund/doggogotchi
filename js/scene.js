@@ -10,6 +10,26 @@
     return '#2B2F5C';
   }
 
+  // Soft sky, clouds, hills and floating paws behind the onboarding screens.
+  function onboardBg() {
+    const paw = (x, y, s, r, d) => `<g class="ob-float" style="--d:${d}s" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><g fill="#fff" opacity=".7"><ellipse cx="0" cy="6" rx="8" ry="6.5"/><circle cx="-9" cy="-4" r="3.6"/><circle cx="-3" cy="-9" r="3.6"/><circle cx="4" cy="-9" r="3.6"/><circle cx="10" cy="-3" r="3.6"/></g></g>`;
+    const heart = (x, y, s, d) => `<g class="ob-float" style="--d:${d}s" transform="translate(${x} ${y}) scale(${s})"><path d="M0 8 C-9 1 -10 -4 -6 -7 C-3 -9 0 -7 0 -4 C0 -7 3 -9 6 -7 C10 -4 9 1 0 8 Z" fill="#F4A6B4" opacity=".75"/></g>`;
+    return `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <defs><linearGradient id="obSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE9FF"/><stop offset=".55" stop-color="#FFF1DE"/><stop offset="1" stop-color="#FFE0C4"/></linearGradient>
+      <radialGradient id="obSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6C8"/><stop offset="1" stop-color="#FFF6C8" stop-opacity="0"/></radialGradient></defs>
+      <rect width="400" height="800" fill="url(#obSky)"/>
+      <circle cx="330" cy="90" r="120" fill="url(#obSun)"/><circle cx="330" cy="90" r="34" fill="#FFE58A"/>
+      <g class="drift" fill="#fff"><ellipse cx="70" cy="110" rx="46" ry="16"/><ellipse cx="92" cy="96" rx="26" ry="18"/><ellipse cx="56" cy="100" rx="18" ry="12"/></g>
+      <g class="drift slow" fill="#fff" opacity=".85"><ellipse cx="250" cy="200" rx="40" ry="13"/><ellipse cx="268" cy="189" rx="22" ry="15"/></g>
+      ${paw(40, 300, 1.4, -20, 0)}${paw(360, 340, 1.1, 25, 1.2)}${paw(330, 560, 1.3, -10, 2.1)}${paw(60, 600, 1, 15, 0.6)}${paw(200, 70, 0.9, 5, 1.7)}
+      ${heart(110, 210, 1.3, 0.4)}${heart(300, 470, 1, 1.5)}${heart(30, 470, 0.9, 2.4)}${heart(370, 660, 1.2, 0.9)}
+      <path d="M0 690 Q100 640 200 670 T400 650 V800 H0 Z" fill="#CDEBC8"/>
+      <path d="M0 730 Q120 690 240 720 T400 710 V800 H0 Z" fill="#B4DEAE"/>
+      <g fill="#fff"><circle cx="60" cy="735" r="4"/><circle cx="160" cy="760" r="3.5"/><circle cx="300" cy="745" r="4"/><circle cx="360" cy="775" r="3.5"/></g>
+      <g fill="#F6C945"><circle cx="60" cy="735" r="1.6"/><circle cx="160" cy="760" r="1.4"/><circle cx="300" cy="745" r="1.6"/><circle cx="360" cy="775" r="1.4"/></g>
+    </svg>`;
+  }
+
   function room(hour) {
     const sky = skyColor(hour);
     const night = sky === '#2B2F5C';
@@ -295,5 +315,5 @@
     } catch (e) { /* audio not available */ }
   }
 
-  G.scene = { room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
+  G.scene = { onboardBg, room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
 })();
