@@ -1,6 +1,6 @@
 # Doggogotchi
 
-A cozy virtual pet for the browser, built for phones first. Adopt a Corgi, English Cocker Spaniel, Dachshund, Golden Retriever or Capybara, look after it, and watch it grow up. Pets never die. If you neglect them they only get sad, lonely or a bit sick.
+A cozy virtual pet for the browser, built for phones first. Adopt a Corgi, English Cocker Spaniel, Dachshund, Golden Retriever, Hungarian Puli or Capybara, look after it, and watch it grow up. Pets never die. If you neglect them they only get sad, lonely or a bit sick.
 
 ## Play
 

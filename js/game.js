@@ -519,6 +519,7 @@
       S.fx('star', sx, sy, { cls: 'fx-ding', size: 30 });
       S.burst('sparkle', 50, 45, 6, 34);
       S.label('Squeaky clean!', 50, 34);
+      if (G.SPECIES[p.species].bathFun) { add('fun', 15); setTimeout(() => S.label('+fun 🛁', 58, 26), 500); } // Pulis love bath time
       S.sfx('ding');
       G.interact(p, need ? 1 : 0.3);
       await wait(800);
@@ -761,6 +762,7 @@
     cocker: { bg: '#FFDCC8', tags: ['🤗 Cuddle bug', '🎀 Silky ears'] },
     dachshund: { bg: '#F2D3C0', tags: ['😴 Sleepy', '🌭 Extra long'] },
     golden: { bg: '#FFEFC2', tags: ['🎾 Super playful', '💛 Friendly'] },
+    puli: { bg: '#DCD8EA', tags: ['🧶 Dreadlocks', '🛁 Loves baths'] },
     capybara: { bg: '#E6DCCB', tags: ['♨️ Hot springs', '🧘 Very chill'] },
   };
   const SPECIES_KEYS = () => Object.keys(G.SPECIES);

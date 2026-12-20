@@ -9,6 +9,15 @@
   // little "v" fur marks
   const furMarks = (pts, col) => pts.map(([x, y]) => `<path d="M${x - 3} ${y - 2} Q${x} ${y + 3} ${x + 3} ${y - 2}" stroke="${col}" stroke-width="2" stroke-linecap="round" fill="none"/>`).join('');
 
+  // Puli cords: each is a thick wavy strand with an outline and a soft sheen.
+  const PULI = { fur: '#2E2D35', sheen: '#5C5A69', line: '#18171D' };
+  const cords = (list, w = 7) => list.map(([x, y, len, bend = 0]) => {
+    const d = `M${x} ${y} q${bend - 3} ${len * 0.35} ${bend} ${len * 0.6} q${3 - bend} ${len * 0.25} ${bend * 0.4} ${len * 0.4}`;
+    return `<path d="${d}" stroke="${PULI.line}" stroke-width="${w + 3.5}" stroke-linecap="round" fill="none"/>` +
+      `<path d="${d}" stroke="${PULI.fur}" stroke-width="${w}" stroke-linecap="round" fill="none"/>` +
+      `<path d="M${x - w * 0.18} ${y + 2} q${bend - 3} ${len * 0.3} ${bend} ${len * 0.5}" stroke="${PULI.sheen}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+  }).join('');
+
   const SP = {
     corgi: {
       fur: '#F0A45B', cream: '#FFF4E6', shade: '#D98A3F', light: '#F8C28A', bw: 52, legTop: 170, pointy: 1, tuft: 1,
@@ -52,6 +61,19 @@
         `<path d="M90 140 q4 5 8 0 M102 146 q4 5 8 0 M94 154 q4 4 8 0" stroke="#E7C37A" stroke-width="2" stroke-linecap="round" fill="none"/>`,
       tail: `<g class="wag"><path d="M140 178 Q190 172 186 128 Q178 132 176 142 Q170 136 166 146 Q156 160 140 164 Z" fill="#E9B65C" ${O}/><path d="M150 166 Q172 160 178 140" stroke="#F8DE9E" stroke-width="3" stroke-linecap="round" fill="none"/></g>`,
       tailLie: `<path d="M168 184 Q200 186 198 160 Q192 164 190 170 Q184 166 182 174 Q176 178 168 176 Z" fill="#E9B65C" ${O}/>`,
+    },
+    puli: {
+      // black corded coat; a soft grey "window" keeps the eyes and muzzle readable
+      fur: PULI.fur, cream: '#5A5865', shade: '#1F1E25', light: '#4A4856', paw: '#6A6877', bw: 52, legTop: 178, mz: [23, 17], hry: 46, puli: 1,
+      hx: `<ellipse cx="78" cy="81" rx="14" ry="12" fill="#45434F"/><ellipse cx="122" cy="81" rx="14" ry="12" fill="#45434F"/>`,
+      // cords hanging from the sides of the head like ears, and a fringe that stops just above the eyes
+      front: cords([[56, 64, 62, -2], [48, 74, 56, -3], [64, 70, 64, 1], [42, 86, 46, -2]], 8) +
+        cords([[62, 44, 22, -2], [72, 40, 26, 0], [82, 38, 28, 1], [92, 37, 29, 0]], 7.5),
+      chest: () => cords([[66, 118, 64, -2], [78, 122, 66, 1], [90, 124, 66, -1], [100, 125, 64, 1], [110, 124, 66, -1], [122, 122, 66, 1], [134, 118, 64, 2],
+        [58, 132, 52, -3], [142, 132, 52, 3]], 8),
+      tail: `<g class="wag">${cords([[148, 120, 34, 4], [156, 114, 36, 5], [162, 122, 30, 3], [142, 128, 30, 2]], 8)}</g>`,
+      tailLie: cords([[176, 160, 26, 4], [184, 156, 30, 5], [168, 164, 24, 3]], 8),
+      bodyLie: (lw) => cords(Array.from({ length: 9 }, (_, i) => [100 - lw + 16 + i * ((2 * lw - 32) / 8), 156 + Math.abs(i - 4) * 2, 34 - Math.abs(i - 4) * 2, i % 2 ? 1 : -1]), 8),
     },
     capybara: {
       fur: '#A97B55', cream: '#BE916B', shade: '#8E6442', light: '#C69C74', paw: '#8A6040', bw: 58, legTop: 172, capy: 1,
@@ -156,6 +178,7 @@
       b += `<ellipse cx="100" cy="182" rx="${lw * 0.55}" ry="10" fill="${s.cream}" opacity=".7"/>`;
       if (s.capy) b += furMarks([[60, 168], [140, 170], [78, 160], [124, 158]], s.shade);
       if (s.roan) b += speckles([[50, 170], [66, 162], [84, 176], [118, 164], [136, 176], [152, 166], [100, 184]]);
+      if (s.bodyLie) b += s.bodyLie(lw);
       if (!opt.blanket) b += mir(`<ellipse cx="74" cy="192" rx="15" ry="8" fill="${F}" ${O}/>` + paw(66, 193, 8, 5.5, s.paw || s.cream));
     }
     if (opt.dirty) {

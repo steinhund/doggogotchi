@@ -33,6 +33,11 @@ G.SPECIES = {
     mods: { fun: 1.2, energy: 1.1 }, playBoost: 1.3,
     names: ['Sunny', 'Honey', 'Maple', 'Buddy', 'Goldie', 'Teddy'],
   },
+  puli: {
+    name: 'Puli', blurb: 'A happy black mop from Hungary.',
+    mods: { hygiene: 1.25 }, bathFun: 1,
+    names: ['Bogyó', 'Morzsa', 'Füge', 'Pötyi', 'Bundás', 'Csoki'],
+  },
   capybara: {
     name: 'Capybara', blurb: 'Super chill. Loves hot springs.',
     mods: { hunger: 0.8, fun: 0.8, energy: 0.8, hygiene: 0.8, bladder: 0.8 }, chill: true,
