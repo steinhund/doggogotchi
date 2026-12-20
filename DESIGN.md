@@ -21,7 +21,7 @@ You pick one at the start. Every pet shares the same body "rig" (head, body, leg
 
 | Pet | Look | Personality quirk (small gameplay flavour) |
 |---|---|---|
-| **Shiba Inu** | Orange-cream, curled tail, pointy ears | Sometimes stubborn: refuses play once, then gives in |
+| **English Cocker Spaniel** | Copper-red, long curly ears, curly topknot, feathered chest and legs, short merry tail | Cuddle bug: petting gives double fun and bond |
 | **Corgi** | Orange-white, huge ears, stubby legs, no tail (just a wiggle) | Gets hungry a bit faster, loves treats extra |
 | **Dachshund** | Long brown body, floppy ears | Gets cold or sleepy faster, loves a blanket |
 | **Golden Retriever** | Fluffy gold, feathered tail | Most playful: play fills Fun more, energy drains faster |
@@ -33,10 +33,10 @@ The quirks are small multipliers on decay and recovery, so balancing stays simpl
 
 | Stage | When | Visual changes |
 |---|---|---|
-| **Baby** | Day 0–1 | Big head, tiny body, short legs, huge eyes. Corgi and Shiba ears still floppy |
+| **Baby** | Day 0–1 | Big head, tiny body, short legs, huge eyes. Corgi ears still floppy |
 | **Kid** | Day 1–3 | Body longer, head relatively smaller, ears perk up, a collar appears |
 | **Adult** | Day 3+ | Full proportions, calmer idle animation, a bandana or accessory in the user's chosen colour |
-| *(optional)* **Best Buddy** | Adult + high bond | Small badge or crown, a unique idle trick (Shiba zoomies, capybara with a bird on its head) |
+| *(optional)* **Best Buddy** | Adult + high bond | Small badge or crown, a unique idle trick (Cocker zoomies, capybara with a bird on its head) |
 
 Growth depends on **age in real days**, with a small boost from good care ("care points").
 Poor care never stops growth. It only delays the optional Best Buddy badge.
@@ -193,7 +193,7 @@ doggogotchi/
 4. **Play mini-game:** the ball tap game.
 5. **Moods, sickness and medicine; lonely state; offline catch-up; night mode.**
 6. **Growth:** three stages with the grow-up celebration.
-7. **The other species:** Shiba, Dachshund, the 4th dog and the Capybara, with their quirks.
+7. **The other species:** Cocker Spaniel, Dachshund, the 4th dog and the Capybara, with their quirks.
 8. **Onboarding:** pet picker, naming and settings.
 9. **Polish:** sound effects, reduced motion, PWA manifest, and a balancing pass with the debug panel.
 

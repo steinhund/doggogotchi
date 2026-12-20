@@ -18,14 +18,22 @@
       neck: `<path d="M62 118 Q100 136 138 118 L138 128 Q100 146 62 128 Z" fill="#FFF4E6"/>`,
       tailLie: '',
     },
-    shiba: {
-      fur: '#E8893A', cream: '#FFF1DC', shade: '#CC7128', light: '#F4AC68', bw: 48, legTop: 146, pointy: 1, mz: [32, 21], fluff: 1, tuft: 1,
-      back: `<path d="M60 60 L56 20 Q78 28 90 46 Z" fill="#E8893A" ${O}/><path d="M63 52 L61 30 Q74 36 82 46 Z" fill="#FFF1DC"/>` +
-        `<path d="M64 46 l5 -1 M63 39 l5 0" stroke="#F2C9A0" stroke-width="2" stroke-linecap="round"/>`,
-      hx: `<ellipse cx="80" cy="64" rx="5" ry="3" fill="#FFF1DC"/><ellipse cx="120" cy="64" rx="5" ry="3" fill="#FFF1DC"/>` +
-        `<ellipse cx="70" cy="102" rx="15" ry="11" fill="#FFF1DC"/><ellipse cx="130" cy="102" rx="15" ry="11" fill="#FFF1DC"/>`,
-      tail: `<g class="wag"><ellipse cx="152" cy="120" rx="20" ry="18" fill="#E8893A" ${O}/><ellipse cx="150" cy="122" rx="9" ry="8" fill="#FFF1DC"/><path d="M140 112 Q150 104 162 112" ${T} stroke="#CC7128"/></g>`,
-      tailLie: `<ellipse cx="166" cy="168" rx="18" ry="15" fill="#E8893A" ${O}/><ellipse cx="166" cy="169" rx="8" ry="7" fill="#FFF1DC"/>`,
+    cocker: {
+      fur: '#C8723A', cream: '#F2C9A0', shade: '#A85A2A', light: '#E39A5E', bw: 48, legTop: 146, mz: [24, 19], hry: 46, feathers: 1,
+      // long, wavy, low-set ears with curls
+      front: `<path d="M62 54 Q36 56 34 82 Q26 94 35 104 Q26 114 36 124 Q30 136 44 140 Q58 144 64 130 Q72 98 74 62 Z" fill="#B3612E" ${O}/>` +
+        `<path d="M44 84 q-5 4 0 8 M42 104 q-5 4 0 8 M46 122 q-5 4 0 8 M56 94 q-4 4 0 8 M56 114 q-4 4 0 8" stroke="#D98A4E" stroke-width="2.2" stroke-linecap="round" fill="none"/>` +
+        `<path d="M62 66 Q52 96 54 130" stroke="#9A5024" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>`,
+      // domed forehead with a little topknot of curls, and light brow dots
+      hx: `<path d="M80 54 Q80 44 88 45 Q90 36 99 39 Q105 33 112 39 Q121 40 120 50 Q116 58 108 54 Q100 60 92 54 Q84 60 80 54 Z" fill="#B3612E" ${O}/>` +
+        `<path d="M87 50 q-1 -4 3 -5 M98 47 q-1 -4 3 -5 M109 49 q-1 -4 3 -5" stroke="#D98A4E" stroke-width="2.2" stroke-linecap="round" fill="none"/>` +
+        `<ellipse cx="80" cy="66" rx="5" ry="3" fill="#E39A5E"/><ellipse cx="120" cy="66" rx="5" ry="3" fill="#E39A5E"/>`,
+      // feathered chest bib
+      chest: (bw) => `<path d="M${100 - bw * 0.42} 122 Q100 114 ${100 + bw * 0.42} 122 L${100 + bw * 0.36} 150 Q${100 + bw * 0.26} 158 ${100 + bw * 0.18} 152 Q${100 + bw * 0.1} 164 100 156 Q${100 - bw * 0.1} 164 ${100 - bw * 0.18} 152 Q${100 - bw * 0.26} 158 ${100 - bw * 0.36} 150 Z" fill="#E39A5E"/>` +
+        `<path d="M90 130 q-3 5 1 9 M100 134 q-3 5 1 9 M110 130 q-3 5 1 9" stroke="#C8723A" stroke-width="2" stroke-linecap="round" fill="none"/>`,
+      // short, merry tail with feathering
+      tail: `<g class="wag"><path d="M138 156 Q156 150 164 132 Q170 134 168 142 Q174 142 170 150 Q164 162 140 168 Z" fill="#C8723A" ${O}/><path d="M146 158 Q158 152 163 142" stroke="#E39A5E" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>`,
+      tailLie: `<path d="M168 178 Q186 176 192 162 Q198 166 194 172 Q198 176 192 182 Q182 188 168 186 Z" fill="#C8723A" ${O}/>`,
     },
     dachshund: {
       fur: '#8B4A2B', cream: '#D9A06B', shade: '#6E3820', light: '#B06A42', bw: 54, legTop: 172, mz: [22, 20], long: 1, shiny: 1,

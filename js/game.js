@@ -10,7 +10,7 @@
   const ui = {
     busy: false, override: null, pose: null, outside: false,
     lastKey: '', lastBg: '', bubbleText: '', bubbleUntil: 0,
-    lastZ: 0, lastPetTap: 0, stubbornUsed: false, loop: null, saveCount: 0, joyT: 0,
+    lastZ: 0, lastPetTap: 0, loop: null, saveCount: 0, joyT: 0,
   };
 
   const GAUGES = [
@@ -309,10 +309,6 @@
     const p = pet(), sp = G.SPECIES[p.species];
     if (p.flags.sick) { say("I'm too sick to play…"); return; }
     if (p.stats.energy < 15) { say('Too tired… nap first?'); petAnim('anim-no', 700); return; }
-    if (sp.stubborn && !ui.stubbornUsed && Math.random() < 0.3) {
-      ui.stubbornUsed = true; say('Hmph. Not now.'); petAnim('anim-no', 700); return;
-    }
-    ui.stubbornUsed = false;
     await run(() => minigame(sp));
   }
 
@@ -616,7 +612,10 @@
     $('petWrap').style.setProperty('--lean', side * 7 + 'deg');
     petAnim('anim-lean', 600);
     const t = G.now();
-    if (t - ui.lastPetTap > 1500) { add('fun', 3); G.interact(p, 0.5); }
+    if (t - ui.lastPetTap > 1500) {
+      const cuddly = G.SPECIES[p.species].cuddly; // Cocker Spaniels love cuddles: petting counts double
+      add('fun', cuddly ? 6 : 3); G.interact(p, cuddly ? 1 : 0.5);
+    }
     ui.lastPetTap = t;
   }
 
@@ -759,7 +758,7 @@
   let chosen = 'corgi';
   const TRAITS = {
     corgi: { bg: '#FFE3C2', tags: ['🦴 Treat lover', '🍖 Always hungry'] },
-    shiba: { bg: '#FFD9BF', tags: ['😤 Stubborn', '✨ Proud'] },
+    cocker: { bg: '#FFDCC8', tags: ['🤗 Cuddle bug', '🎀 Silky ears'] },
     dachshund: { bg: '#F2D3C0', tags: ['😴 Sleepy', '🌭 Extra long'] },
     golden: { bg: '#FFEFC2', tags: ['🎾 Super playful', '💛 Friendly'] },
     capybara: { bg: '#E6DCCB', tags: ['♨️ Hot springs', '🧘 Very chill'] },

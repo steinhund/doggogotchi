@@ -18,10 +18,10 @@ G.SPECIES = {
     mods: { hunger: 1.2 }, treatFun: 1.6,
     names: ['Biscuit', 'Waffles', 'Peanut', 'Nugget', 'Toast', 'Butter'],
   },
-  shiba: {
-    name: 'Shiba Inu', blurb: 'Proud and a tiny bit stubborn.',
-    mods: {}, stubborn: true,
-    names: ['Mochi', 'Kuri', 'Hachi', 'Yuki', 'Sushi', 'Miso'],
+  cocker: {
+    name: 'Cocker Spaniel', blurb: 'Silky ears, waggy tail, all cuddles.',
+    mods: {}, cuddly: true,
+    names: ['Rosie', 'Toffee', 'Cookie', 'Bailey', 'Ginger', 'Muffin'],
   },
   dachshund: {
     name: 'Dachshund', blurb: 'Long body, sleepy soul.',
@@ -65,6 +65,7 @@ G.newState = (species, name) => {
 };
 
 G.migrate = (st) => {
+  if (st && st.pet && st.pet.species === 'shiba') st.pet.species = 'cocker'; // the Shiba Inu was replaced by the Cocker Spaniel
   if (!st || !st.pet || !G.SPECIES[st.pet.species]) return null;
   const fresh = G.newState(st.pet.species, st.pet.name);
   st.settings = Object.assign(fresh.settings, st.settings);
