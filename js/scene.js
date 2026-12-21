@@ -210,9 +210,8 @@
           <path d="M-28 54 Q-28 43 -17 42 Q-6 42 -5 53 L-5 63${fringe(-28, -5, 63, 6)} Z" fill="#2E2622" ${thin(1.8)}/>
           <path d="M-4 52 q2 8 0 15 M2 50 q2 9 0 18 M8 49 q2 9 0 19 M14 49 q2 9 0 19 M20 51 q2 9 0 17 M-24 47 q1 8 -1 15 M-18 45 q1 9 -1 18 M-12 45 q1 9 -1 18" fill="none" stroke="#54463f" stroke-width="1.4" stroke-linecap="round"/>
           <path d="M-25 46 Q-18 41.5 -9 45 M-2 48.5 Q8 45.5 17 48.5" fill="none" stroke="#8a7a70" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M-29.5 57 q-2.2 0 -2.2 -2 q0 -2.2 2.4 -2" fill="#1d1613" ${thin(1.2)}/><circle cx="-30.6" cy="54.2" r=".6" fill="#fff"/>
+          <path d="M-29.5 57 q-2.2 0 -2.2 -2 q0 -2.2 2.4 -2" fill="#1d1613" ${thin(1.2)}/>
           <path d="M-27 60 q1.2 3.6 3.4 1.4" fill="#F28CB1" stroke="#5b3a29" stroke-width="1"/>
-          <circle cx="-22" cy="52.5" r="1.1" fill="#fff"/><circle cx="-15" cy="52" r="1.1" fill="#fff"/>
         </g>
         <circle cx="-15" cy="44" r="1.3" fill="#8a6f5c"/><circle cx="11" cy="48" r="1.3" fill="#8a6f5c"/>
       </g>`;
@@ -221,13 +220,14 @@
     const bear = `<g transform="translate(0 -60)">
         <circle cx="-13" cy="-15" r="6.5" fill="#A0703F" ${thin(2)}/><circle cx="13" cy="-15" r="6.5" fill="#A0703F" ${thin(2)}/>
         <circle cx="-13" cy="-15" r="3" fill="#D9A877"/><circle cx="13" cy="-15" r="3" fill="#D9A877"/>
-        <path d="M-19 -16 Q0 -12 19 -16 Q15.5 0 19 16 Q0 12.5 -19 16 Q-15.5 0 -19 -16 Z" fill="#FFD45C" ${thin(2.2)}/>
+        <path d="M-12 -17 Q0 -18.5 12 -17 Q20 -16 20.5 -8 Q21.5 0 20.5 8 Q20 16 12 17 Q0 18.5 -12 17 Q-20 16 -20.5 8 Q-21.5 0 -20.5 -8 Q-20 -16 -12 -17 Z" fill="#FFD45C" ${thin(2.2)}/>
         <path d="M-15 -11 Q-4 -9 6 -10.5" fill="none" stroke="#FFF1B8" stroke-width="2" stroke-linecap="round" opacity=".9"/>
         <ellipse cx="0" cy="4" rx="7" ry="5" fill="#FFF1B8" ${thin(1.4)}/>
         <circle cx="-6.5" cy="-2" r="1.6" fill="#3a2418"/><circle cx="6.5" cy="-2" r="1.6" fill="#3a2418"/><circle cx="-6" cy="-2.6" r=".5" fill="#fff"/><circle cx="7" cy="-2.6" r=".5" fill="#fff"/>
         <path d="M-1.8 2 h3.6 l-1.8 2 Z" fill="#7a4a2c" stroke="#5b3a29" stroke-width="1" stroke-linejoin="round"/><path d="M-2.4 5.8 q1.2 1.4 2.4 0 q1.2 1.4 2.4 0" fill="none" stroke="#5b3a29" stroke-width="1" stroke-linecap="round"/>
-        <ellipse cx="-11" cy="3" rx="2.4" ry="1.4" fill="#F4A6B4" opacity=".9"/><ellipse cx="11" cy="3" rx="2.4" ry="1.4" fill="#F4A6B4" opacity=".9"/>
-        <path d="M-19 -16 l-2 -2 M19 -16 l2 -2 M-19 16 l-2 2 M19 16 l2 2" stroke="#5b3a29" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="-12" cy="2" rx="2.4" ry="1.4" fill="#F4A6B4" opacity=".9"/><ellipse cx="12" cy="2" rx="2.4" ry="1.4" fill="#F4A6B4" opacity=".9"/>
+        <g fill="#F6C945" stroke="#5b3a29" stroke-width="1.3"><ellipse cx="-11" cy="11" rx="4.4" ry="3.4" transform="rotate(-20 -11 11)"/><ellipse cx="11" cy="11" rx="4.4" ry="3.4" transform="rotate(20 11 11)"/></g>
+        <path d="M-12.6 10 v2 M-10.2 9.6 v2 M10.2 9.6 v2 M12.6 10 v2" stroke="#C99A2E" stroke-width=".9" stroke-linecap="round"/>
       </g>`;
     const chair = (x, y) => `<g transform="translate(${x} ${y}) scale(.92)">
         <ellipse cx="2" cy="1" rx="48" ry="6" fill="#5b3a29" opacity=".15"/>
