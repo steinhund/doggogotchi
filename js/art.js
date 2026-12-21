@@ -2,6 +2,8 @@
 // Builds the pet as an SVG string from species + stage + mood + pose.
 // All species share one "rig" so animations (head, tail, eyes) work the same for every pet.
 (function () {
+  // a stroke preset with a different width (SVG must not repeat an attribute)
+  const sw = (preset, w) => preset.replace(/stroke-width="[^"]*"/, `stroke-width="${w}"`);
   const INK = '#5b3a29';
   const O = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
   const T = `stroke="${INK}" stroke-width="1.8" stroke-linecap="round" fill="none"`; // thin detail line
@@ -99,7 +101,7 @@
     const lid = (x, cover = 0) => `<path d="M${x - r - 1} ${ey + cover} A${r + 1} ${r + 1} 0 0 1 ${x + r + 1} ${ey + cover} Z" fill="${s.fur}"/><path d="M${x - r - 1} ${ey + cover} L${x + r + 1} ${ey + cover}" ${O}/>`;
     const closed = (x) => `<path d="M${x - 7} ${ey} Q${x} ${ey + 6} ${x + 7} ${ey}" fill="none" ${O}/>`;
     const caret = (x) => `<path d="M${x - 7} ${ey + 3} Q${x} ${ey - 7} ${x + 7} ${ey + 3}" fill="none" ${O}/>`;
-    const lashes = (x, side) => `<path d="M${x + side * (r + 1)} ${ey - r * 0.5} l${side * 4} -3" ${T} stroke-width="2"/>`;
+    const lashes = (x, side) => `<path d="M${x + side * (r + 1)} ${ey - r * 0.5} l${side * 4} -3" stroke="${INK}" stroke-width="2" stroke-linecap="round" fill="none"/>`;
     const open = () => `<g class="blink">${eye(L)}${eye(R)}${s.capy ? '' : lashes(L, -1) + lashes(R, 1)}</g>` + (s.capy ? lid(L) + lid(R) : '');
 
     if (mood === 'happy' || mood === 'meh' || mood === 'sad') o += open();
@@ -167,7 +169,7 @@
       else b += furMarks([[100 - bw + 14, 150], [100 + bw - 14, 150]], s.shade);
       // front legs (golden gets feathered fur at the back of the legs)
       const leg = `<rect x="71" y="${s.legTop}" width="18" height="${194 - s.legTop}" rx="9" fill="${F}" ${O}/>` +
-        (s.feathers ? `<path d="M71 ${s.legTop + 14} l-6 4 l6 3 l-5 5 l5 2" fill="${F}" ${O} stroke-width="2"/>` : '') +
+        (s.feathers ? `<path d="M71 ${s.legTop + 14} l-6 4 l6 3 l-5 5 l5 2" fill="${F}" ${sw(O, 2)}/>` : '') +
         (s.legTop < 160 ? `<path d="M76 ${s.legTop + 8} V${184}" stroke="${s.light}" stroke-width="3" stroke-linecap="round" opacity=".8"/>` : '');
       b += mir(leg + paw(80, 192, 12, 7, s.paw || s.cream));
     } else {
@@ -225,7 +227,9 @@
       h += `<path d="M92 91 Q100 86 108 91 Q108 97 100 99.5 Q92 97 92 91 Z" fill="#2e1c12"/><ellipse cx="97" cy="91" rx="3" ry="1.6" fill="#fff" opacity=".75"/><path d="M100 99.5 V102" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
     }
     h += face(s, stage, mood) + (s.front ? mir(s.front) : '');
-    if (opt.blanket && !s.capy) h += `<g class="nightcap"><path d="M64 50 Q92 14 134 42 Q152 40 164 62 Q148 54 134 50 Q100 40 64 50 Z" fill="#85B7EB" ${O}/><path d="M84 34 Q96 30 110 34 M118 40 Q128 42 136 48" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M60 52 Q98 36 138 52" stroke="#5b3a29" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M60 52 Q98 36 138 52" stroke="#FFF6E9" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="165" cy="64" r="8" fill="#fff" ${O}/></g>`;
+    // nightcap when tucked in; in December a red Santa hat instead (and also while awake, unless wearing the crown)
+    const santa = opt.santa && !s.capy && (opt.blanket || !opt.buddy);
+    if ((opt.blanket || santa) && !s.capy) h += `<g class="nightcap"><path d="M64 50 Q92 14 134 42 Q152 40 164 62 Q148 54 134 50 Q100 40 64 50 Z" fill="${santa ? '#E24B4A' : '#85B7EB'}" ${O}/><path d="M84 34 Q96 30 110 34 M118 40 Q128 42 136 48" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/><path d="M60 52 Q98 36 138 52" stroke="#5b3a29" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M60 52 Q98 36 138 52" stroke="#FFF6E9" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="165" cy="64" r="8" fill="#fff" ${O}/></g>`;
     if (s.capy && stage !== 'baby') h += `<circle cx="100" cy="36" r="12" fill="#F6C945" ${O}/><circle cx="96" cy="32" r="3" fill="#FFE98F"/><path d="M100 24 Q108 15 115 21 Q107 26 100 24 Z" fill="#7BBF6A" ${O}/>`;
     if (opt.buddy) h += crown(s.capy);
 
