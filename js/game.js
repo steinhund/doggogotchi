@@ -331,19 +331,392 @@
     });
   }
 
+  // ================= play: game picker + mini games =================
+  const GAMES = {
+    catch: { ico: (c) => (c ? 'bubbles' : 'play'), title: (c) => (c ? 'Bubbles' : 'Catch'), desc: (c) => (c ? 'Pop them in the pool' : 'Catch the ball'), unit: ' / 5' },
+    memory: { ico: () => 'cards', title: () => 'Memory', desc: () => (G.photos.status === 'ready' ? 'Find pairs of us' : 'Find the pairs'), unit: ' moves', low: true },
+    tricks: { ico: () => 'hoop', title: () => 'Tricks', desc: () => 'Copy the tricks', unit: ' tricks' },
+    yuzu: { ico: () => 'yuzu', title: () => 'Yuzu stack', desc: () => 'Balance them high', unit: ' yuzu', only: (sp) => !!sp.chill },
+    snow: { ico: () => 'snowman', title: () => 'Snowballs', desc: () => 'Hit the snowman', unit: ' / 6', only: () => isXmas() },
+  };
+  const bests = () => (G.state.best = G.state.best || {});
+  // keeps the best score; returns true when it is a new record
+  function keepBest(k, v) {
+    const b = bests(), old = b[k];
+    if (old == null || (GAMES[k].low ? v < old : v > old)) { b[k] = v; return old != null; }
+    return false;
+  }
+
   async function doPlay() {
-    const p = pet(), sp = G.SPECIES[p.species];
+    const p = pet(), sp = G.SPECIES[p.species], capy = !!sp.chill;
     if (p.flags.sick) { say("I'm too sick to play…"); return; }
     if (p.stats.energy < 15) { say('Too tired… nap first?'); petAnim('anim-no', 700); return; }
-    await run(() => minigame(sp));
+    const b = bests();
+    const cards = Object.entries(GAMES).filter(([, g]) => !g.only || g.only(sp)).map(([k, g]) =>
+      `<button class="choice game-card" data-game="${k}"><span class="big">${S.ui[g.ico(capy)]}</span>${g.title(capy)}<small>${g.desc(capy)}</small>` +
+      `<em class="best">${b[k] != null ? `<i class="msg-ico">${S.ui.trophy}</i>${b[k]}${g.unit}` : 'New!'}</em></button>`).join('');
+    openSheet(`<h3>Play with ${esc(p.name)}</h3><div class="choices games">${cards}</div>`);
+  }
+  async function playGame(k) {
+    const sp = G.SPECIES[pet().species];
+    const fn = { catch: minigame, memory: memoryGame, tricks: trickGame, yuzu: yuzuGame, snow: snowGame }[k];
+    if (fn) await run(() => fn(sp));
+  }
+
+  // shared bits for every game
+  function miniOpen(icon, title, score) {
+    const mini = $('mini');
+    mini.className = 'mini on';
+    mini.innerHTML = `<div class="mini-hud"><span class="mini-title"><i class="msg-ico">${S.ui[icon]}</i>${title}<b id="miniScore">${score}</b></span><button id="miniQuit">Done</button></div>`;
+    return mini;
+  }
+  function miniScore(t) { const e = $('miniScore'); if (e) e.textContent = t; }
+  function miniClose() { const m = $('mini'); m.className = 'mini'; m.innerHTML = ''; }
+  function banner(text, ms = 1100) {
+    const m = $('mini'); if (!m) return;
+    m.querySelectorAll('.mini-banner').forEach((b) => b.remove());
+    const b = document.createElement('div');
+    b.className = 'mini-banner'; b.innerHTML = S.rich(text);
+    m.appendChild(b);
+    if (ms) setTimeout(() => b.remove(), ms);
+  }
+  function reward({ fun, energy, bond = 0, played, icon, msg, perfect, best }) {
+    const p = pet();
+    add('fun', fun); add('energy', -energy); add('hunger', -3);
+    if (bond) add('bond', bond);
+    G.interact(p, played ? 1 : 0);
+    S.label(`+${fun} <i class="msg-ico">${S.ui[icon]}</i>`, 50, 38);
+    setMood('joy'); S.sfx('happy');
+    if (!played) return;
+    if (perfect) { S.confetti(36); S.sfx('grow'); petAnim('anim-spin', 900); }
+    toast(best ? `:trophy: New best! ${msg}` : msg);
+  }
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // a point on the scene in %, from a client rect
+  function scenePct(r) {
+    const s = $('scene').getBoundingClientRect();
+    return [((r.left + r.width / 2 - s.left) / s.width) * 100, ((r.top + r.height / 2 - s.top) / s.height) * 100];
+  }
+
+  // ---- Memory pairs: drawn icons, or our photos once the wall is unlocked ----
+  function memoryGame() {
+    return new Promise((resolve) => {
+      const photos = G.photos.status === 'ready' ? shuffle(G.photos.urls.slice()) : [];
+      const icons = shuffle(['treat', 'play', 'bow', 'yarn', 'heart', 'star', 'leaf', 'gift', 'sparkle', 'bandana', 'yuzu', 'bath']);
+      const faces = Array.from({ length: 6 }, (_, i) => (photos[i] ? `<img src="${esc(photos[i])}" alt="">` : S.ui[icons[i]]));
+      const deck = shuffle([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]);
+      const mini = miniOpen('cards', photos.length ? 'Find us!' : 'Find the pairs!', '0 moves');
+      mini.classList.add('board-game');
+      const board = document.createElement('div');
+      board.className = 'mem-board';
+      board.innerHTML = deck.map((f, i) => `<button class="mem-card" data-i="${i}" aria-label="Card"><span class="mem-inner"><span class="mem-back">${S.ui.paw}</span><span class="mem-face">${faces[f]}</span></span></button>`).join('');
+      mini.appendChild(board);
+      let open = [], moves = 0, pairs = 0, lock = false, finished = false;
+      setMood('wow');
+      $('miniQuit').onclick = () => finish(false);
+      board.addEventListener('click', (e) => {
+        const c = e.target.closest('.mem-card');
+        if (!c || lock || finished || c.classList.contains('up')) return;
+        c.classList.add('up'); S.sfx('tap');
+        open.push(c);
+        if (open.length < 2) return;
+        moves++; miniScore(`${moves} move${moves === 1 ? '' : 's'}`);
+        const [a, b] = open; open = [];
+        if (deck[a.dataset.i] === deck[b.dataset.i]) {
+          pairs++;
+          a.classList.add('done'); b.classList.add('done');
+          const [x, y] = scenePct(b.getBoundingClientRect());
+          S.burst('sparkle', x, y, 4, 10); S.sfx('sparkle');
+          setMood('joy'); petAnim('anim-hop', 600);
+          if (pairs === 6) setTimeout(() => finish(true), 700);
+          else setTimeout(() => { if (!finished) { ui.override = null; setMood('wow'); } }, 700);
+        } else {
+          lock = true;
+          setMood('meh');
+          setTimeout(() => { a.classList.remove('up'); b.classList.remove('up'); lock = false; if (!finished) setMood('wow'); }, 850);
+        }
+      });
+      function finish(done) {
+        if (finished) return;
+        finished = true;
+        board.classList.add('out');
+        setTimeout(() => {
+          miniClose();
+          const best = done && keepBest('memory', moves);
+          reward({ fun: done ? Math.max(12, 36 - (moves - 6) * 2) : 4 + pairs * 4, energy: 6, played: moves > 0, icon: 'cards',
+            perfect: done && moves <= 9, best, msg: done ? `All pairs in ${moves} moves!` : `${pairs} of 6 pairs. Good fun!` });
+          setTimeout(resolve, 1100);
+        }, 300);
+      }
+    });
+  }
+
+  // ---- Trick training: watch the tricks, then repeat them ----
+  const TRICKS = [
+    { k: 'spin', ico: 'tspin', name: 'Spin', anim: 'anim-spin', ms: 900 },
+    { k: 'jump', ico: 'tjump', name: 'Jump', anim: 'anim-jump', ms: 900 },
+    { k: 'dance', ico: 'tdance', name: 'Dance', anim: 'anim-wiggle', ms: 600 },
+    { k: 'speak', ico: 'tspeak', name: 'Speak', anim: 'anim-bob', ms: 600 },
+  ];
+  function trickGame(sp) {
+    return new Promise((resolve) => {
+      const MAX = 8, seq = [];
+      let input = 0, turn = false, finished = false, busyTrick = false;
+      const mini = miniOpen('hoop', 'Copy me!', 'Level 1');
+      const bar = document.createElement('div');
+      bar.className = 'trick-bar';
+      bar.innerHTML = TRICKS.map((t) => `<button class="trick t-${t.k}" data-k="${t.k}" disabled><i>${S.ui[t.ico]}</i>${t.name}</button>`).join('');
+      mini.appendChild(bar);
+      $('miniQuit').onclick = () => finish();
+      setMood('wow');
+      setTimeout(nextRound, 600);
+
+      async function perform(k) {
+        const t = TRICKS.find((x) => x.k === k);
+        const btn = bar.querySelector(`[data-k="${k}"]`);
+        btn.classList.add('lit');
+        setMood('joy');
+        if (k === 'speak') {
+          const [mx, my] = MOUTH();
+          S.label(sp.chill ? 'Squeak!' : 'Woof!', mx + 6, my - 8); S.sfx('pop');
+        } else S.sfx('tap');
+        await petAnim(t.anim, t.ms);
+        btn.classList.remove('lit');
+      }
+      async function nextRound() {
+        if (finished) return;
+        seq.push(TRICKS[Math.floor(Math.random() * TRICKS.length)].k);
+        miniScore(`Level ${seq.length}`);
+        turn = false; bar.querySelectorAll('button').forEach((b) => (b.disabled = true));
+        banner('Watch me!', 900);
+        await wait(900);
+        for (const k of seq) { if (finished) return; await perform(k); await wait(220); }
+        if (finished) return;
+        banner('Your turn!', 900);
+        ui.override = null; setMood('wow');
+        input = 0; turn = true;
+        bar.querySelectorAll('button').forEach((b) => (b.disabled = false));
+      }
+      bar.addEventListener('click', async (e) => {
+        const b = e.target.closest('.trick');
+        if (!b || !turn || busyTrick || finished) return;
+        const k = b.dataset.k;
+        if (k !== seq[input]) {
+          turn = false;
+          b.classList.add('wrong'); S.sfx('sad');
+          setMood('meh'); petAnim('anim-no', 700);
+          banner('Oops! :heart:', 1000);
+          setTimeout(() => finish(), 1100);
+          return;
+        }
+        busyTrick = true;
+        await perform(k);
+        busyTrick = false;
+        input++;
+        if (input < seq.length) return;
+        turn = false;
+        const [x, y] = petPt(100, 60);
+        S.burst('heart', x, y, 3, 16); S.sfx('sparkle');
+        if (seq.length >= MAX) { banner('Trick master!', 0); setTimeout(() => finish(), 900); return; }
+        banner(['Good dog!', 'Clever!', 'Yes!', 'Wow!'][seq.length % 4], 800);
+        setTimeout(nextRound, 900);
+      });
+      function finish() {
+        if (finished) return;
+        finished = true;
+        const done = seq.length - (input < seq.length ? 1 : 0);
+        setTimeout(() => {
+          miniClose();
+          const best = done > 0 && keepBest('tricks', done);
+          reward({ fun: 8 + done * 4, energy: 4 + done, bond: Math.min(6, done), played: seq.length > 0, icon: 'hoop',
+            perfect: done >= MAX, best, msg: done >= MAX ? `All ${MAX} tricks! What a star.` : `${done} trick${done === 1 ? '' : 's'} in a row!` });
+          setTimeout(resolve, 1100);
+        }, 300);
+      }
+    });
+  }
+
+  // ---- Yuzu balance (capybara): drop yuzu onto the pile on its head ----
+  function yuzuGame() {
+    return new Promise((resolve) => {
+      const MAX = 8;
+      const mini = miniOpen('yuzu', 'Stack the yuzu!', '0 yuzu');
+      mini.classList.add('tap-game');
+      const sr = $('scene').getBoundingClientRect(), wr = $('petWrap').getBoundingClientRect();
+      const own = [...$('pet').querySelectorAll('circle')].find((c) => c.getAttribute('fill') === '#F6C945' && c.getAttribute('r') === '12');
+      // stacked yuzu match the one the capybara already wears
+      // (the fruit fills about 65% of its icon box)
+      const size = Math.round(own ? own.getBoundingClientRect().width / 0.62 : wr.width * 0.2), step = size * 0.6;
+      const hr = (own || $('pet').querySelector('.p-head') || $('pet')).getBoundingClientRect();
+      const baseX = hr.left + hr.width / 2 - sr.left, baseY = hr.top - sr.top + (own ? 2 : 6);
+      const pile = document.createElement('div');
+      pile.className = 'yuzu-pile';
+      pile.style.cssText = `left:${baseX}px;top:${baseY}px`;
+      mini.appendChild(pile);
+      const mover = document.createElement('div');
+      mover.className = 'yuzu-mover';
+      mover.style.width = mover.style.height = size + 'px';
+      mover.innerHTML = S.ui.yuzu;
+      mini.appendChild(mover);
+      const lives = () => `<span class="lives">${S.ui.heart.repeat(hearts)}</span>`;
+      let stack = [], hearts = 3, dropping = false, finished = false, t0 = performance.now(), raf;
+      const topY = () => baseY - stack.length * step;
+      const lastX = () => (stack.length ? stack[stack.length - 1] : 0);
+      const amp = Math.min(sr.width * 0.36, 150);
+      function hud() { const s = $('miniScore'); if (s) s.innerHTML = `${stack.length} yuzu ${lives()}`; }
+      hud();
+      setMood('wow');
+      function tick(now) {
+        if (finished) return;
+        if (!dropping) {
+          const speed = 1.6 + stack.length * 0.35;
+          const x = baseX + Math.sin(((now - t0) / 1000) * speed) * amp;
+          mover.style.left = x - size / 2 + 'px';
+          mover.style.top = topY() - size * 1.6 + 'px';
+          mover.dataset.x = x;
+        }
+        raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
+      $('miniQuit').onclick = (e) => { e.stopPropagation(); finish(); };
+      mini.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || dropping || finished) return;
+        dropping = true;
+        const x = Number(mover.dataset.x), off = x - baseX;
+        const ok = Math.abs(off - lastX()) < size * 0.45;
+        mover.style.transition = 'top 0.28s cubic-bezier(0.5, 0, 1, 1)';
+        mover.style.top = topY() - size * (ok ? 1 : 0.4) + 'px';
+        S.sfx('tap');
+        setTimeout(() => {
+          mover.style.transition = '';
+          if (ok) {
+            stack.push(off);
+            const y = document.createElement('i');
+            y.className = 'yuzu-in';
+            y.style.cssText = `width:${size}px;height:${size}px;left:${off - size / 2}px;top:${-stack.length * step - size * 0.28}px`;
+            y.innerHTML = S.ui.yuzu;
+            pile.appendChild(y);
+            const lean = stack.reduce((a, v) => a + v, 0) / stack.length / size;
+            pile.style.rotate = Math.max(-10, Math.min(10, lean * 7)) + 'deg';
+            S.sfx('pop'); setMood('joy'); petAnim('anim-bob', 600);
+            const [lx, ly] = scenePct(y.getBoundingClientRect());
+            S.label(['Nice!', 'Steady…', 'Wow!', 'So high!'][stack.length % 4], lx, ly - 6);
+            hud();
+            if (stack.length >= MAX) { banner('Yuzu tower!', 0); return finish(); }
+          } else {
+            hearts--;
+            const f = document.createElement('i');
+            f.className = 'yuzu-fall' + (off > lastX() ? ' right' : '');
+            f.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${topY() - size * 1.4}px`;
+            f.innerHTML = S.ui.yuzu;
+            mini.appendChild(f);
+            setTimeout(() => f.remove(), 900);
+            S.sfx('sad'); setMood('meh'); petAnim('anim-no', 600);
+            hud();
+            if (hearts <= 0) return finish();
+          }
+          setTimeout(() => { dropping = false; if (!finished) { ui.override = null; setMood('wow'); } }, 250);
+        }, 300);
+      });
+      function finish() {
+        if (finished) return;
+        finished = true;
+        cancelAnimationFrame(raf);
+        mover.remove();
+        const n = stack.length;
+        setTimeout(() => {
+          miniClose();
+          const best = n > 0 && keepBest('yuzu', n);
+          reward({ fun: 8 + n * 4, energy: 5, played: n > 0 || hearts < 3, icon: 'yuzu', perfect: n >= MAX, best,
+            msg: n >= MAX ? `A tower of ${MAX} yuzu!` : `${n} yuzu balanced. So chill.` });
+          setTimeout(resolve, 1100);
+        }, n >= MAX ? 1200 : 500);
+      }
+    });
+  }
+
+  // ---- Snowball toss (December): tap to throw at the sliding snowman ----
+  function snowGame() {
+    return new Promise(async (resolve) => {
+      const TOTAL = 6, w = $('petWrap');
+      setMood('wow');
+      $('scene').classList.add('fade');
+      await wait(300);
+      ui.outside = true; render();
+      w.style.setProperty('--walk', '-30%');
+      $('scene').classList.remove('fade');
+      await wait(400);
+      const mini = miniOpen('snowman', 'Hit the snowman!', `0 / ${TOTAL}`);
+      mini.classList.add('tap-game');
+      const target = document.createElement('div');
+      target.className = 'snow-target';
+      target.innerHTML = S.ui.snowman;
+      mini.appendChild(target);
+      let thrown = 0, hits = 0, flying = false, finished = false, t0 = performance.now(), raf;
+      function tick(now) {
+        if (finished) return;
+        const sp = 0.7 + hits * 0.18;
+        target.style.left = 50 + Math.sin(((now - t0) / 1000) * sp) * 32 + '%';
+        raf = requestAnimationFrame(tick);
+      }
+      raf = requestAnimationFrame(tick);
+      banner('Tap to throw!', 1200);
+      $('miniQuit').onclick = (e) => { e.stopPropagation(); finish(); };
+      mini.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || flying || finished) return;
+        flying = true; thrown++;
+        const sr = $('scene').getBoundingClientRect();
+        const tx = ((e.clientX - sr.left) / sr.width) * 100, ty = ((e.clientY - sr.top) / sr.height) * 100;
+        const ball = document.createElement('i');
+        ball.className = 'snowball';
+        mini.appendChild(ball);
+        S.sfx('tap');
+        requestAnimationFrame(() => { ball.style.left = tx + '%'; ball.style.top = ty + '%'; ball.classList.add('go'); });
+        setTimeout(() => {
+          ball.remove();
+          const tr = target.getBoundingClientRect();
+          const cx = tr.left + tr.width / 2, cy = tr.top + tr.height / 2;
+          const hit = Math.hypot(e.clientX - cx, e.clientY - cy) < tr.width * 0.85;
+          S.fx(`<span class="splat"></span>`, tx, ty, { cls: 'fx-pop', size: 46 });
+          if (hit) {
+            hits++;
+            target.classList.remove('hit'); void target.offsetWidth; target.classList.add('hit');
+            S.sfx('pop'); S.burst('sparkle', tx, ty - 4, 3, 10);
+            S.label(['Bonk!', 'Got him!', 'Splat!', 'Bullseye!'][hits % 4], tx, ty - 10);
+            setMood('joy'); petAnim('anim-jump', 900);
+          } else {
+            S.label('missed!', tx, ty - 8);
+            setMood('meh');
+          }
+          miniScore(`${hits} / ${TOTAL}`);
+          setTimeout(() => { flying = false; if (!finished) { ui.override = null; setMood('wow'); } if (thrown >= TOTAL) finish(); }, 450);
+        }, 400);
+      });
+      async function finish() {
+        if (finished) return;
+        finished = true;
+        cancelAnimationFrame(raf);
+        await wait(300);
+        miniClose();
+        const best = thrown > 0 && keepBest('snow', hits);
+        reward({ fun: 6 + hits * 5, energy: 6, played: thrown > 0, icon: 'snowman', perfect: hits === TOTAL, best,
+          msg: hits === TOTAL ? 'Every single snowball!' : `${hits} of ${thrown} hits. Brrr, fun!` });
+        await wait(1300);
+        $('scene').classList.add('fade');
+        await wait(300);
+        w.style.setProperty('--walk', '0%');
+        ui.outside = false; S.pickPhotos(); render();
+        $('scene').classList.remove('fade');
+        resolve();
+      }
+    });
   }
 
   function minigame(sp) {
     return new Promise((resolve) => {
       const capy = !!sp.chill, total = 5, mini = $('mini');
       let round = 0, caught = 0, finished = false;
-      mini.innerHTML = `<div class="mini-hud"><span>${capy ? 'Pop the bubbles!' : 'Catch the ball!'} <b id="miniScore">0 / ${total}</b></span><button id="miniQuit">Done</button></div>`;
-      mini.classList.add('on');
+      miniOpen(capy ? 'bubbles' : 'play', capy ? 'Pop the bubbles!' : 'Catch the ball!', `0 / ${total}`);
       if (capy) {
         front(S.props.pool(), 'pool');
         $('scene').classList.add('spa');
@@ -409,18 +782,10 @@
         if (finished) return;
         finished = true;
         mini.querySelectorAll('.target').forEach((t) => t.remove());
-        mini.classList.remove('on');
-        mini.innerHTML = '';
-        const p = pet();
-        const gain = Math.round((caught * 7 + 5) * (sp.playBoost || 1));
-        add('fun', gain); add('energy', -(4 + round * 2)); add('hunger', -3);
-        G.interact(p, round > 0 ? 1 : 0);
-        S.label(`+${gain} 🎾`, 50, 38);
-        setMood('joy'); S.sfx('happy');
-        if (round > 0) {
-          if (caught === total) { S.confetti(36); S.sfx('grow'); petAnim('anim-spin', 900); }
-          toast(caught === total ? 'Perfect game! :trophy:' : `${caught} of ${total}. Good fun!`);
-        }
+        miniClose();
+        const best = round > 0 && keepBest('catch', caught);
+        reward({ fun: Math.round((caught * 7 + 5) * (sp.playBoost || 1)), energy: 4 + round * 2, played: round > 0, icon: capy ? 'bubbles' : 'play',
+          perfect: caught === total, best, msg: caught === total ? 'Perfect game!' : `${caught} of ${total}. Good fun!` });
         setTimeout(() => {
           $('scene').classList.remove('spa');
           front();
@@ -757,6 +1122,7 @@
       S.sfx('pop');
       return;
     }
+    if (t.dataset.game) { closeSheet(); playGame(t.dataset.game); return; }
     if (t.dataset.feed) { closeSheet(); feed(t.dataset.feed); }
     else if (t.dataset.clean) {
       closeSheet();

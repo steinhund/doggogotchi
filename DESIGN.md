@@ -81,7 +81,7 @@ Derived states, shown as a mood face and a speech bubble:
 | Action | What the user does | Animation |
 |---|---|---|
 | **Feed** 🍖 | Choose **Meal** (fills Hunger) or **Treat** (a little Hunger, +Fun, too many make the pet "chubby" for a while, purely cosmetic) | A bowl slides in, the pet chomps with its head bobbing, crumbs fly, then a happy wiggle |
-| **Play** 🎾 | A tiny mini-game: **tap the ball** before it lands (3–5 throws, about 15 s). Capybara: tap bubbles in the hot spring | The ball arcs, the pet jumps and catches it, its tail wags fast |
+| **Play** 🎾 | Opens a picker of mini games, each card showing its best score (kept in `state.best`): **Catch** (tap 5 balls; capybara pops bubbles in the hot spring), **Memory** (6 pairs of drawn icons, or your photos once the wall is unlocked), **Tricks** (watch the pet, then repeat the tricks, up to 8; also raises Bond), **Yuzu stack** (capybara only: drop yuzu onto its head, 3 misses end it) and **Snowballs** (December only: 6 throws at a sliding snowman in the garden) | The ball arcs, the pet jumps and catches it, its tail wags fast |
 | **Potty** 🚽 | Walk outside: the scene slides to a garden | The pet trots to a tree or bush, a little "✨ relieved" puff, then trots back |
 | **Clean** 🧽 | Scoop the poops (tap each one), or give a **Bath** if the pet is stinky | Poops get swept up with a sparkle. Bath: a tub, bubbles rise, the pet shakes off water droplets |
 | **Sleep** 💤 | Toggle the lights | The room dims, the pet curls up, "Z z z" floats up, gentle breathing. Waking up: a stretch and a yawn |
@@ -146,7 +146,7 @@ doggogotchi/
   js/core.js            # rules, decay rates, moods, growth, time simulation, save/load
   js/art.js             # SVG pet rig: species x stage x mood x pose
   js/scene.js           # room + garden backgrounds, props, floating effects, sounds
-  js/game.js            # game loop, actions, mini-game, onboarding, settings, debug panel
+  js/game.js            # game loop, actions, mini games, onboarding, settings, debug panel
   icon.svg, manifest.webmanifest   # "Add to Home Screen"
 ```
 

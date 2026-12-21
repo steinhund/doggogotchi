@@ -223,8 +223,14 @@ button.danger { background: var(--pink); }
   position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: center;
   font-size: 15px;
 }
-.mini-hud > span { background: #fff; border: 3px solid var(--ink); border-radius: 14px; padding: 4px 10px; }
-.mini-hud button { padding: 4px 12px; font-size: 14px; }
+.mini-title {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 246, 233, 0.9)), #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 4px 6px 4px 8px; box-shadow: 0 3px 0 var(--ink);
+}
+.mini-title b { display: inline-flex; align-items: center; gap: 4px; background: var(--butter); border: 2px solid var(--ink); border-radius: 10px; padding: 0 8px; font-size: 14px; }
+.mini-hud button { padding: 5px 14px; font-size: 14px; }
+.lives { display: inline-flex; }
+.lives svg { width: 15px; height: 15px; display: block; }
 .target {
   position: absolute; width: min(15%, 60px); aspect-ratio: 1; padding: 0; border: 0; background: none; box-shadow: none;
   transform: translateX(-50%); top: -15%;
@@ -661,3 +667,87 @@ button:not(.pick):not(.dot):not(.sw) { background-image: linear-gradient(rgba(25
 .msg-ico { display: inline-block; width: 1.35em; height: 1.35em; vertical-align: -0.35em; margin: 0 1px; }
 .msg-ico svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .toast .msg-ico:first-child { animation: wobble 1.2s ease-in-out infinite; }
+
+/* ---------- play picker ---------- */
+.games .game-card { position: relative; padding-bottom: 30px; }
+.games .game-card:last-child:nth-child(odd) { grid-column: span 2; }
+.game-card .best {
+  position: absolute; left: 50%; bottom: 7px; translate: -50% 0; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+  font-style: normal; font-size: 12px; font-weight: 600; background: #fff; border: 2px solid var(--ink); border-radius: 99px; padding: 0 8px 0 5px;
+}
+.game-card .best .msg-ico { width: 15px; height: 15px; vertical-align: 0; }
+.games [data-game='catch'] { --g: #dff0a8; }
+.games [data-game='memory'] { --g: #e0dcf7; }
+.games [data-game='tricks'] { --g: #ffd3b0; }
+.games [data-game='yuzu'] { --g: #ffefb0; }
+.games [data-game='snow'] { --g: #cfe6ff; }
+.games .game-card { background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 48%), var(--g, var(--butter)); }
+
+/* ---------- shared game bits ---------- */
+.mini-banner {
+  position: absolute; left: 50%; top: 20%; z-index: 3; translate: -50% 0; white-space: nowrap; pointer-events: none;
+  font-size: 22px; font-weight: 600; background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 4px 18px; box-shadow: 0 4px 0 var(--ink);
+  animation: popin 0.35s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.mini.tap-game { cursor: pointer; touch-action: none; }
+.fx-pop { animation: fxpop 0.7s ease-out forwards; }
+@keyframes fxpop { 0% { scale: 0.3; opacity: 1; } 60% { scale: 1.1; opacity: 1; } 100% { scale: 1.2; opacity: 0; } }
+
+/* memory */
+.mini.board-game { background: rgba(255, 246, 233, 0.35); }
+.mem-board {
+  position: absolute; left: 50%; top: 56px; translate: -50% 0; width: min(88%, 330px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  animation: popin 0.4s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.mem-board.out { animation: obleave 0.3s ease-in forwards; }
+.mem-card { aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 14px; background: none !important; box-shadow: none; perspective: 500px; }
+.mem-card:active { transform: none; box-shadow: none; }
+.mem-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.35s cubic-bezier(0.3, 1.4, 0.6, 1); }
+.mem-card.up .mem-inner { transform: rotateY(180deg); }
+.mem-back, .mem-face {
+  position: absolute; inset: 0; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+}
+.mem-back { background: linear-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 45%), radial-gradient(circle, rgba(255, 255, 255, 0.55) 2px, transparent 2.6px) 0 0 / 14px 14px, #AFA9EC; }
+.mem-back svg { width: 46%; opacity: 0.85; }
+.mem-face { background: #fff; transform: rotateY(180deg); }
+.mem-face svg { width: 70%; }
+.mem-face img { width: 100%; height: 100%; object-fit: cover; }
+.mem-card.done .mem-face { background: #eaf8f0; animation: matched 0.5s ease-out; }
+@keyframes matched { 40% { scale: 1.12; } }
+
+/* tricks */
+.trick-bar { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.trick { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0 4px; font-size: 12px; font-weight: 600; border-radius: 16px; }
+.trick i { width: 30px; height: 30px; display: block; }
+.trick.t-spin { background-color: #cfe6ff; }
+.trick.t-jump { background-color: #bfe8d6; }
+.trick.t-dance { background-color: #e0dcf7; }
+.trick.t-speak { background-color: #ffefb0; }
+.trick:disabled { opacity: 0.6; cursor: default; }
+.trick.lit { opacity: 1; transform: translateY(-5px) scale(1.08); box-shadow: 0 7px 0 var(--ink), 0 0 0 5px rgba(255, 255, 255, 0.8); }
+.trick.wrong { background-color: var(--pink); animation: nope 0.4s; }
+
+/* yuzu stack */
+.yuzu-pile { position: absolute; width: 0; height: 0; transform-origin: 0 0; transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.6, 1); }
+.yuzu-in { position: absolute; display: block; animation: popin 0.3s cubic-bezier(0.3, 1.8, 0.6, 1); }
+.yuzu-in svg, .yuzu-mover svg, .yuzu-fall svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.yuzu-mover { position: absolute; z-index: 3; pointer-events: none; }
+.yuzu-fall { position: absolute; display: block; animation: yuzufall 0.9s ease-in forwards; --dir: -1; }
+.yuzu-fall.right { --dir: 1; }
+@keyframes yuzufall { to { translate: calc(var(--dir) * 70px) 260px; rotate: calc(var(--dir) * 300deg); opacity: 0.6; } }
+
+/* snowball toss */
+.snow-target { position: absolute; top: 50%; width: min(17%, 66px); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
+.snow-target::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -4%; height: 12%; border-radius: 50%; background: rgba(79, 134, 198, 0.25); z-index: -1; }
+.snow-target svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.snow-target.hit { animation: snowhit 0.5s ease-out; }
+@keyframes snowhit { 20% { rotate: -14deg; scale: 0.9; } 50% { rotate: 10deg; } 80% { rotate: -4deg; } }
+.snowball {
+  position: absolute; left: 50%; top: 96%; width: 30px; height: 30px; border-radius: 50%; translate: -50% -50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #fff 0 35%, #e2eef9 75%); border: 2.5px solid var(--ink);
+  transition: left 0.4s linear, top 0.4s linear;
+}
+.snowball.go { animation: throwarc 0.4s linear forwards; }
+@keyframes throwarc { 0% { transform: translateY(0) scale(1); } 50% { transform: translateY(-60px) scale(0.75); } 100% { transform: translateY(0) scale(0.5); } }
+.splat { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, #fff 0 30%, rgba(255, 255, 255, 0.85) 31% 42%, transparent 44%), radial-gradient(circle at 20% 30%, #fff 0 12%, transparent 13%), radial-gradient(circle at 78% 28%, #fff 0 10%, transparent 11%), radial-gradient(circle at 70% 80%, #fff 0 11%, transparent 12%), radial-gradient(circle at 25% 78%, #fff 0 9%, transparent 10%); filter: drop-shadow(0 0 1px #5b3a29); }
