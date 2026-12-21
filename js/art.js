@@ -12,17 +12,19 @@
   const furMarks = (pts, col) => pts.map(([x, y]) => `<path d="M${x - 3} ${y - 2} Q${x} ${y + 3} ${x + 3} ${y - 2}" stroke="${col}" stroke-width="2" stroke-linecap="round" fill="none"/>`).join('');
 
   // Puli cords: each is a thick wavy strand with an outline and a soft sheen.
-  const PULI = { fur: '#2E2D35', sheen: '#5C5A69', line: '#18171D' };
+  const PULI = { fur: '#2E2D35', sheen: '#5C5A69', line: '#18171D', rim: '#9A97AD' };
   const cords = (list, w = 7) => list.map(([x, y, len, bend = 0]) => {
     const d = `M${x} ${y} q${bend - 3} ${len * 0.35} ${bend} ${len * 0.6} q${3 - bend} ${len * 0.25} ${bend * 0.4} ${len * 0.4}`;
     return `<path d="${d}" stroke="${PULI.line}" stroke-width="${w + 3.5}" stroke-linecap="round" fill="none"/>` +
       `<path d="${d}" stroke="${PULI.fur}" stroke-width="${w}" stroke-linecap="round" fill="none"/>` +
-      `<path d="M${x - w * 0.18} ${y + 2} q${bend - 3} ${len * 0.3} ${bend} ${len * 0.5}" stroke="${PULI.sheen}" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+      `<path d="M${x - w * 0.18} ${y + 2} q${bend - 3} ${len * 0.3} ${bend} ${len * 0.5}" stroke="${PULI.sheen}" stroke-width="1.6" stroke-linecap="round" fill="none"/>` +
+      // rim light on the outer cords, so the black silhouette doesn't melt into the outline
+      (Math.abs(x - 100) > 22 ? `<path d="M${x + Math.sign(x - 100) * w * 0.3} ${y + 3} q${bend - 3} ${len * 0.35} ${bend} ${len * 0.6} q${3 - bend} ${len * 0.25} ${bend * 0.4} ${len * 0.3}" stroke="${PULI.rim}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".9"/>` : '');
   }).join('');
 
   const SP = {
     corgi: {
-      fur: '#F0A45B', cream: '#FFF4E6', shade: '#D98A3F', light: '#F8C28A', bw: 52, legTop: 170, pointy: 1, tuft: 1,
+      fur: '#F0A45B', cream: '#FFF4E6', shade: '#D98A3F', light: '#F8C28A', bw: 45, bw0: 52, legTop: 170, pointy: 1, tuft: 1,
       back: `<path d="M62 64 L46 8 Q72 20 92 48 Z" fill="#F0A45B" ${O}/><path d="M64 54 L54 22 Q70 30 84 48 Z" fill="#F7B7B0"/>` +
         `<path d="M62 50 l6 -2 M60 42 l6 -1 M58 34 l5 0" stroke="#FFF4E6" stroke-width="2.4" stroke-linecap="round"/>`,
       hx: `<path d="M95 44 Q100 40 105 44 L110 90 L90 90 Z" fill="#FFF4E6"/>`,
@@ -31,10 +33,11 @@
     },
     cocker: {
       // blue roan: slate grey ticked with black and white, black ears and topknot, light roan muzzle
-      fur: '#66717F', cream: '#C9D1DB', shade: '#454E5B', light: '#8C97A5', paw: '#C9D1DB', bw: 48, legTop: 146, mz: [24, 19], hry: 46, feathers: 1, roan: 1,
+      fur: '#66717F', cream: '#C9D1DB', shade: '#454E5B', light: '#8C97A5', paw: '#C9D1DB', rim: '#A7B2C2', bw: 38, bw0: 48, legTop: 146, mz: [24, 19], hry: 46, feathers: 1, roan: 1,
       front: `<path d="M62 54 Q36 56 34 82 Q26 94 35 104 Q26 114 36 124 Q30 136 44 140 Q58 144 64 130 Q72 98 74 62 Z" fill="#2F343D" ${O}/>` +
         `<path d="M44 84 q-5 4 0 8 M42 104 q-5 4 0 8 M46 122 q-5 4 0 8 M56 94 q-4 4 0 8 M56 114 q-4 4 0 8" stroke="#56606E" stroke-width="2.2" stroke-linecap="round" fill="none"/>` +
-        `<path d="M62 66 Q52 96 54 130" stroke="#4A525F" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>`,
+        `<path d="M62 66 Q52 96 54 130" stroke="#4A525F" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>` +
+        `<path d="M58 59 Q40 60 38.5 82 Q31.5 94 39.5 104 Q31.5 114 40.5 124 Q36 133 45 136.5" stroke="#A7B2C2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".85"/>`,
       // dark cap over the top of the head with a curly black topknot, light brow dots
       hx: `<path d="M52 76 Q54 44 100 40 Q146 44 148 76 Q138 62 122 62 Q112 56 100 66 Q88 56 78 62 Q62 62 52 76 Z" fill="#3B424D"/>` +
         `<path d="M80 54 Q80 44 88 45 Q90 36 99 39 Q105 33 112 39 Q121 40 120 50 Q116 58 108 54 Q100 60 92 54 Q84 60 80 54 Z" fill="#2F343D" ${O}/>` +
@@ -44,10 +47,11 @@
       chest: (bw) => `<path d="M${100 - bw * 0.42} 122 Q100 114 ${100 + bw * 0.42} 122 L${100 + bw * 0.36} 150 Q${100 + bw * 0.26} 158 ${100 + bw * 0.18} 152 Q${100 + bw * 0.1} 164 100 156 Q${100 - bw * 0.1} 164 ${100 - bw * 0.18} 152 Q${100 - bw * 0.26} 158 ${100 - bw * 0.36} 150 Z" fill="#A9B3C0"/>` +
         `<path d="M90 130 q-3 5 1 9 M100 134 q-3 5 1 9 M110 130 q-3 5 1 9" stroke="#66717F" stroke-width="2" stroke-linecap="round" fill="none"/>`,
       tail: `<g class="wag"><path d="M138 156 Q156 150 164 132 Q170 134 168 142 Q174 142 170 150 Q164 162 140 168 Z" fill="#3B424D" ${O}/><path d="M146 158 Q158 152 163 142" stroke="#66717F" stroke-width="2.5" stroke-linecap="round" fill="none"/></g>`,
+      tlx: -10, // lying tail: shift in to meet the leaner body
       tailLie: `<path d="M168 178 Q186 176 192 162 Q198 166 194 172 Q198 176 192 182 Q182 188 168 186 Z" fill="#3B424D" ${O}/>`,
     },
     dachshund: {
-      fur: '#8B4A2B', cream: '#D9A06B', shade: '#6E3820', light: '#B06A42', bw: 54, legTop: 172, mz: [22, 20], long: 1, shiny: 1,
+      fur: '#8B4A2B', cream: '#D9A06B', shade: '#6E3820', light: '#B06A42', bw: 39, bw0: 54, legTop: 172, mz: [22, 20], long: 1, shiny: 1,
       front: `<path d="M60 58 Q32 62 38 122 Q44 140 60 130 Q64 100 74 64 Z" fill="#6E3820" ${O}/>` +
         `<path d="M52 74 Q44 96 48 120" stroke="#8B4A2B" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>`,
       hx: `<ellipse cx="80" cy="66" rx="5" ry="3" fill="#D9A06B"/><ellipse cx="120" cy="66" rx="5" ry="3" fill="#D9A06B"/>`,
@@ -56,7 +60,7 @@
       tailLie: `<path d="M170 180 Q192 182 196 166" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M170 180 Q192 182 196 166" fill="none" stroke="#8B4A2B" stroke-width="5" stroke-linecap="round"/>`,
     },
     golden: {
-      fur: '#E9B65C', cream: '#F8DE9E', shade: '#D39D45', light: '#F6D58F', bw: 50, legTop: 146, hry: 46, fluff: 1, tuft: 1, feathers: 1,
+      fur: '#E9B65C', cream: '#F8DE9E', shade: '#D39D45', light: '#F6D58F', bw: 40, bw0: 50, legTop: 144, hry: 46, fluff: 1, tuft: 1, feathers: 1,
       front: `<path d="M58 56 Q32 60 36 100 Q38 112 46 106 Q44 118 56 112 Q62 90 70 62 Z" fill="#D99E43" ${O}/>` +
         `<path d="M54 68 Q46 80 46 96 M60 72 Q54 86 54 100" stroke="#C4863A" stroke-width="2" stroke-linecap="round" fill="none"/>`,
       chest: () => `<path d="M78 120 L85 130 L92 121 L100 134 L108 121 L115 130 L122 120 L120 160 L80 160 Z" fill="#F8DE9E"/>` +
@@ -66,19 +70,20 @@
     },
     puli: {
       // black corded coat; a soft grey "window" keeps the eyes and muzzle readable
-      fur: PULI.fur, cream: '#5A5865', shade: '#1F1E25', light: '#4A4856', paw: '#6A6877', bw: 52, legTop: 178, mz: [23, 17], hry: 46, puli: 1,
+      fur: PULI.fur, cream: '#5A5865', shade: '#1F1E25', light: '#4A4856', paw: '#6A6877', rim: PULI.rim, bw: 42, bw0: 52, legTop: 178, mz: [23, 17], hry: 46, puli: 1,
       hx: `<ellipse cx="78" cy="81" rx="14" ry="12" fill="#45434F"/><ellipse cx="122" cy="81" rx="14" ry="12" fill="#45434F"/>`,
       // cords hanging from the sides of the head like ears, and a fringe that stops just above the eyes
       front: cords([[56, 64, 62, -2], [48, 74, 56, -3], [64, 70, 64, 1], [42, 86, 46, -2]], 8) +
         cords([[62, 44, 22, -2], [72, 40, 26, 0], [82, 38, 28, 1], [92, 37, 29, 0]], 7.5),
-      chest: () => cords([[66, 118, 64, -2], [78, 122, 66, 1], [90, 124, 66, -1], [100, 125, 64, 1], [110, 124, 66, -1], [122, 122, 66, 1], [134, 118, 64, 2],
-        [58, 132, 52, -3], [142, 132, 52, 3]], 8),
+      chest: (bw) => cords([[66, 118, 64, -2], [78, 122, 66, 1], [90, 124, 66, -1], [100, 125, 64, 1], [110, 124, 66, -1], [122, 122, 66, 1], [134, 118, 64, 2],
+        [58, 132, 52, -3], [142, 132, 52, 3]].map(([x, ...r]) => [+(100 + (x - 100) * bw / 52).toFixed(1), ...r]), 8),
       tail: `<g class="wag">${cords([[148, 120, 34, 4], [156, 114, 36, 5], [162, 122, 30, 3], [142, 128, 30, 2]], 8)}</g>`,
+      tlx: -10,
       tailLie: cords([[176, 160, 26, 4], [184, 156, 30, 5], [168, 164, 24, 3]], 8),
       bodyLie: (lw) => cords(Array.from({ length: 9 }, (_, i) => [100 - lw + 16 + i * ((2 * lw - 32) / 8), 156 + Math.abs(i - 4) * 2, 34 - Math.abs(i - 4) * 2, i % 2 ? 1 : -1]), 8),
     },
     capybara: {
-      fur: '#A97B55', cream: '#BE916B', shade: '#8E6442', light: '#C69C74', paw: '#8A6040', bw: 58, legTop: 172, capy: 1,
+      fur: '#A97B55', cream: '#BE916B', shade: '#8E6442', light: '#C69C74', paw: '#8A6040', bw: 53, bw0: 58, legTop: 172, capy: 1,
       back: `<ellipse cx="62" cy="50" rx="10" ry="9" fill="#A97B55" ${O}/><ellipse cx="62" cy="51" rx="5" ry="4" fill="#7A5236"/>`,
       tailLie: '',
     },
@@ -142,6 +147,20 @@
     `<circle cx="${x}" cy="${y}" r="${(i % 3 === 0 ? 2.4 : 1.7) * k}" fill="${i % 2 ? light : '#2F343D'}" opacity=".85"/>` +
     `<circle cx="${x + 5 * k}" cy="${y + 3 * k}" r="${1.3 * k}" fill="${i % 2 ? '#2F343D' : light}" opacity=".75"/>`).join('');
 
+  // part of an ellipse's edge, inset a little: used for rim light on dark coats (angles in degrees, 180 = left, 270 = top)
+  const arc = (cx, cy, rx, ry, a0, a1) => {
+    const p = (a) => [cx + rx * Math.cos(a * Math.PI / 180), cy + ry * Math.sin(a * Math.PI / 180)].map((v) => v.toFixed(1)).join(' ');
+    return `M${p(a0)} A${rx} ${ry} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p(a1)}`;
+  };
+  const rimLine = (d, col, w = 3, op = 0.9) => `<path d="${d}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none" opacity="${op}"/>`;
+  // a sitting dog seen from the front: narrower at the shoulders, wider at the hips
+  const torso = (w) => {
+    const t = w * 0.74;
+    return `M${100 - t} 118 Q${100 - t} 100 100 100 Q${100 + t} 100 ${100 + t} 118 C${100 + w} 136 ${100 + w + 3} 168 ${100 + w - 6} 184 Q100 192 ${100 - w + 6} 184 C${100 - w - 3} 168 ${100 - w} 136 ${100 - t} 118 Z`;
+  };
+  // lying down the body stays long; only the height is leaner
+  const lieW = (s, bw) => bw + (s.long ? 40 : 24);
+
   // A paw with two toe lines.
   const paw = (cx, cy, rx, ry, fill) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${O}/><path d="M${cx - rx * 0.33} ${cy - ry * 0.55} v${ry * 0.8} M${cx + rx * 0.33} ${cy - ry * 0.55} v${ry * 0.8}" ${T}/>`;
 
@@ -156,28 +175,37 @@
     // --- body ---
     let b = '';
     if (!lie) {
-      b += s.tail || '';
+      // the tail art was drawn for the old, rounder body: move it in with the body's side
+      if (s.tail) b += `<g transform="translate(${bw - (s.bw0 || bw)} 0)">${s.tail}</g>`;
       // haunches with a soft shade
-      b += mir(`<ellipse cx="${100 - bw + 10}" cy="176" rx="24" ry="18" fill="${F}" ${O}/><ellipse cx="${100 - bw + 8}" cy="182" rx="16" ry="9" fill="${s.shade}" opacity=".45"/>`);
-      b += `<ellipse cx="100" cy="148" rx="${bw}" ry="40" fill="${F}" ${O}/>`;
-      b += `<ellipse cx="100" cy="161" rx="${bw - 6}" ry="25" fill="${s.shade}" opacity=".35"/>`;
+      const hx = 100 - bw + 11;
+      b += mir(`<ellipse cx="${hx}" cy="177" rx="21" ry="17" fill="${F}" ${O}/><ellipse cx="${hx - 2}" cy="183" rx="14" ry="8" fill="${s.shade}" opacity=".45"/>` +
+        (s.rim ? rimLine(arc(hx, 177, 17.5, 13.5, 150, 235), s.rim, 2.6) : ''));
+      b += `<path d="${torso(bw)}" fill="${F}" ${O}/>`;
+      b += `<ellipse cx="100" cy="164" rx="${bw - 8}" ry="22" fill="${s.shade}" opacity=".35"/>`;
+      if (s.rim) b += rimLine(`M${100 - bw * 0.74 + 3.5} 122 C${100 - bw + 3.5} 138 ${100 - bw + 0.5} 166 ${100 - bw + 8} 180`, s.rim) +
+        rimLine(`M${100 + bw * 0.74 - 3.5} 124 C${100 + bw - 3.5} 140 ${100 + bw - 0.5} 166 ${100 + bw - 8} 180`, s.rim, 2.2, 0.45);
       b += `<ellipse cx="${100 - bw * 0.55}" cy="132" rx="${bw * 0.22}" ry="9" fill="${s.light}" opacity=".7" transform="rotate(-25 ${100 - bw * 0.55} 132)"/>`;
       if (s.shiny) b += `<path d="M${100 + bw * 0.45} 124 Q${100 + bw * 0.75} 136 ${100 + bw * 0.8} 156" stroke="${s.light}" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>`;
       b += typeof s.chest === 'function' ? s.chest(bw) : `<ellipse cx="100" cy="146" rx="${bw * 0.45}" ry="28" fill="${s.cream}"/>`;
-      if (s.capy) b += furMarks([[70, 136], [80, 156], [128, 140], [122, 162], [100, 128], [64, 160], [138, 158]], s.shade);
-      if (s.roan) b += speckles([[62, 140], [70, 158], [78, 132], [130, 136], [136, 156], [124, 168], [58, 176], [144, 178], [66, 186], [140, 190], [90, 170], [114, 172]]);
+      // markings were placed for the old widths: squeeze them in with the body
+      const sx = (pts, w0) => pts.map(([x, y]) => [+(100 + (x - 100) * bw / w0).toFixed(1), y]);
+      if (s.capy) b += furMarks(sx([[70, 136], [80, 156], [128, 140], [122, 162], [100, 128], [64, 160], [138, 158]], 58), s.shade);
+      if (s.roan) b += speckles(sx([[62, 140], [70, 158], [78, 132], [130, 136], [136, 156], [124, 168], [58, 176], [144, 178], [66, 186], [140, 190], [90, 170], [114, 172]], 48));
       else b += furMarks([[100 - bw + 14, 150], [100 + bw - 14, 150]], s.shade);
-      // front legs (golden gets feathered fur at the back of the legs)
-      const leg = `<rect x="71" y="${s.legTop}" width="18" height="${194 - s.legTop}" rx="9" fill="${F}" ${O}/>` +
-        (s.feathers ? `<path d="M71 ${s.legTop + 14} l-6 4 l6 3 l-5 5 l5 2" fill="${F}" ${sw(O, 2)}/>` : '') +
-        (s.legTop < 160 ? `<path d="M76 ${s.legTop + 8} V${184}" stroke="${s.light}" stroke-width="3" stroke-linecap="round" opacity=".8"/>` : '');
-      b += mir(leg + paw(80, 192, 12, 7, s.paw || s.cream));
+      // front legs, closer together on a leaner chest (golden and cocker get feathered fur at the back of the legs)
+      const lx = 100 - Math.min(20, bw * 0.46), x0 = lx - 9;
+      const leg = `<rect x="${x0}" y="${s.legTop}" width="18" height="${194 - s.legTop}" rx="9" fill="${F}" ${O}/>` +
+        (s.feathers ? `<path d="M${x0} ${s.legTop + 14} l-6 4 l6 3 l-5 5 l5 2" fill="${F}" ${sw(O, 2)}/>` : '') +
+        (s.legTop < 160 ? `<path d="M${x0 + 5} ${s.legTop + 8} V${184}" stroke="${s.rim || s.light}" stroke-width="3" stroke-linecap="round" opacity=".8"/>` : '');
+      b += mir(leg + paw(lx, 192, 12, 7, s.paw || s.cream));
     } else {
-      const lw = bw + (s.long ? 30 : 16);
-      b += s.tailLie || '';
-      b += `<ellipse cx="100" cy="172" rx="${lw}" ry="24" fill="${F}" ${O}/>`;
-      b += `<ellipse cx="100" cy="164" rx="${lw * 0.8}" ry="10" fill="${s.light}" opacity=".55"/>`;
-      b += `<ellipse cx="100" cy="182" rx="${lw * 0.55}" ry="10" fill="${s.cream}" opacity=".7"/>`;
+      const lw = lieW(s, bw);
+      if (s.tailLie) b += s.tlx ? `<g transform="translate(${s.tlx} 0)">${s.tailLie}</g>` : s.tailLie;
+      b += `<ellipse cx="100" cy="174" rx="${lw}" ry="21" fill="${F}" ${O}/>`;
+      b += `<ellipse cx="100" cy="167" rx="${lw * 0.8}" ry="8.5" fill="${s.light}" opacity=".55"/>`;
+      b += `<ellipse cx="100" cy="183" rx="${lw * 0.55}" ry="8.5" fill="${s.cream}" opacity=".7"/>`;
+      if (s.rim) b += rimLine(arc(100, 174, lw - 3.5, 17.5, 195, 300), s.rim);
       if (s.capy) b += furMarks([[60, 168], [140, 170], [78, 160], [124, 158]], s.shade);
       if (s.roan) b += speckles([[50, 170], [66, 162], [84, 176], [118, 164], [136, 176], [152, 166], [100, 184]]);
       if (s.bodyLie) b += s.bodyLie(lw);
@@ -221,6 +249,7 @@
       h += `<ellipse cx="78" cy="56" rx="16" ry="7" fill="${s.light}" opacity=".75" transform="rotate(-20 78 56)"/>`;
       if (s.tuft) h += `<path d="M91 46 Q92 32 106 33 Q97 37 99 46 Z" fill="${F}" ${O}/>`;
       h += s.hx || '';
+      if (s.rim) h += rimLine(arc(100, 84, 46.5, (s.hry || 44) - 3.5, 150, 262), s.rim) + rimLine(arc(100, 84, 46.5, (s.hry || 44) - 3.5, 290, 345), s.rim, 2.2, 0.45);
       if (s.roan) h += speckles([[64, 84], [136, 84], [70, 96], [130, 96], [74, 74], [126, 74]], 0.8) + speckles([[90, 112], [110, 112], [84, 104], [116, 104]], 0.6, '#8C97A5');
       h += `<ellipse cx="100" cy="102" rx="${mz[0]}" ry="${mz[1]}" fill="${s.cream}"/>`;
       h += mir(`<circle cx="${100 - mz[0] * 0.62}" cy="101" r="1.3" fill="${s.shade}"/><circle cx="${100 - mz[0] * 0.75}" cy="106" r="1.3" fill="${s.shade}"/><circle cx="${100 - mz[0] * 0.5}" cy="107" r="1.3" fill="${s.shade}"/>`);
@@ -237,7 +266,7 @@
     const tilt = lie ? ' rotate(-8 100 120)' : '';
     let quilt = '';
     if (lie && opt.blanket) {
-      const W = (bw + (s.long ? 30 : 16)) * g.bs + 8, top = 158 + g.dy * 0.6, L = 100 - W, R = 100 + W;
+      const W = lieW(s, bw) * g.bs + 8, top = 158 + g.dy * 0.6, L = 100 - W, R = 100 + W;
       const edge = `Q${L + W * 0.5} ${top - 2} 100 ${top + 2} Q${100 + W * 0.5} ${top - 16} ${R - 8} ${top + 6}`;
       const hem = `M${L + 6} ${top + 10} ${edge}`;
       const star = (x, y) => `<path d="M${x} ${y - 5} l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z" fill="#FFE27A"/>`;
