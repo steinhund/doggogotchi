@@ -674,18 +674,18 @@
     if (ui.busy) return;
     S.sfx('tap');
     openSheet(`<div class="photo-view"><img src="${esc(src)}" alt="Us"></div>
-      <div class="choices"><button data-photo-close>Close</button><button class="primary" data-photo-next>Another one ❤</button></div>`);
+      <div class="choices"><button data-photo-close>Close</button><button class="primary" data-photo-next>Another one <span class="btn-ico">${S.ui.heart}</span></button></div>`);
   }
 
   function openUnlock() {
     if (ui.busy) return;
     S.sfx('tap');
-    openSheet(`<h3>💌 A little secret</h3>
+    openSheet(`<div class="unlock-head"><span class="unlock-letter">${S.ui.letter}</span><h3>A little secret</h3></div>
       <p class="unlock-text">These photos are just for you. Type our secret word to unlock them.</p>
-      ${G.photos.hint ? `<p class="unlock-hint">Hint: ${esc(G.photos.hint)}</p>` : ''}
-      <input id="secretWord" class="secret-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Secret word" aria-label="Secret word">
+      ${G.photos.hint ? `<p class="unlock-hint"><i class="set-ico">${S.ui.heart}</i><span><b>Hint:</b> ${esc(G.photos.hint)}</span></p>` : ''}
+      <div class="secret-wrap"><i class="secret-lock">${S.ui.lock}</i><input id="secretWord" class="secret-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Secret word" aria-label="Secret word"></div>
       <p id="secretErr" class="error"></p>
-      <div class="choices"><button data-photo-close>Not now</button><button class="primary" data-unlock>Unlock ❤</button></div>`);
+      <div class="choices"><button data-photo-close>Not now</button><button class="primary" data-unlock>Unlock <span class="btn-ico">${S.ui.heart}</span></button></div>`);
     setTimeout(() => $('secretWord') && $('secretWord').focus(), 300);
   }
   async function tryUnlock() {
@@ -696,7 +696,7 @@
     const ok = await G.photos.unlock(inp.value).catch(() => false);
     ui.unlocking = false;
     if (!ok) {
-      $('secretErr').textContent = inp.value.trim() ? "That's not it… try again 💭" : 'Type the secret word first.';
+      $('secretErr').textContent = inp.value.trim() ? "That's not it… try again" : 'Type the secret word first.';
       inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope');
       S.sfx('sad');
       return;

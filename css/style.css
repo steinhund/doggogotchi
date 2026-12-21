@@ -355,18 +355,40 @@ select {
 /* ---------- our photos ---------- */
 .wall-photo { cursor: pointer; }
 .photo-view {
-  background: #fff; border: 3px solid var(--ink); border-radius: 8px; padding: 10px 10px 34px; margin: 4px auto 14px;
+  background: #fff; border: 3px solid var(--ink); border-radius: 8px; padding: 10px 10px 34px; margin: 16px auto 14px;
   width: min(100%, 360px); box-shadow: 0 5px 0 var(--ink); rotate: -2deg; position: relative;
   animation: popin 0.35s cubic-bezier(0.3, 1.6, 0.6, 1);
 }
 .photo-view.flip { animation: photoflip 0.45s ease-out; }
 .photo-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
-.photo-view::after { content: '❤'; position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; color: #E8637A; font-size: 18px; }
+/* drawn heart under the photo, and a strip of washi tape holding it */
+.photo-view::after {
+  content: ''; position: absolute; left: 50%; bottom: 6px; width: 22px; height: 22px; translate: -50% 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 34 C7 25.5 4 18.5 4 13.5 a8 8 0 0 1 16 -2.5 a8 8 0 0 1 16 2.5 c0 5 -3 12 -16 20.5 Z' fill='%23E8637A' stroke='%235b3a29' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.photo-view::before {
+  content: ''; position: absolute; top: -12px; left: 50%; z-index: 1; width: 96px; height: 24px; translate: -50% 0; rotate: 3deg;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.45) 0 5px, transparent 5px 10px), rgba(244, 166, 180, 0.85);
+  border-left: 2px dashed rgba(255, 255, 255, 0.7); border-right: 2px dashed rgba(255, 255, 255, 0.7);
+}
+.photo-view img { border: 2px solid var(--ink); }
 @keyframes photoflip { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
 
-.unlock-text { margin: 0 0 6px; }
-.unlock-hint { margin: 0 0 10px; font-style: italic; color: #a0526a; }
-.secret-input { width: 100%; font-size: 20px; text-align: center; border-radius: 14px; border: 3px solid var(--ink); padding: 10px; background: #fff; user-select: text; -webkit-user-select: text; }
+.unlock-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.unlock-head h3 { margin: 0; }
+.unlock-letter { width: 52px; height: 52px; display: inline-flex; rotate: -8deg; animation: wobble 2.4s ease-in-out infinite; }
+.unlock-text { margin: 0 0 10px; }
+.unlock-hint {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; font-style: italic; color: #a0526a; font-size: 15px;
+  background: #ffe0e6; border: 2.5px dashed #e8637a; border-radius: 14px;
+}
+.unlock-hint b { font-style: normal; }
+.secret-wrap { position: relative; }
+.secret-lock { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 32px; height: 32px; display: flex; pointer-events: none; }
+.secret-input {
+  width: 100%; font-size: 20px; font-weight: 600; text-align: center; border-radius: 16px; border: 3px solid var(--ink); padding: 11px 46px; background: #fff;
+  box-shadow: inset 0 3px 0 #f1e2cf, 0 3px 0 var(--ink); user-select: text; -webkit-user-select: text;
+}
 .secret-input.nope { animation: nope 0.4s; }
 
 /* ---------- onboarding ---------- */
