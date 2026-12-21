@@ -45,6 +45,25 @@
     } else if (returning && p.poops.length) {
       toast('Oops, there was an accident while you were away.');
     }
+    xmasHello(p, returning && (p.flags.lonely || p.poops.length));
+  }
+
+  // December: snow, fairy lights, a tree and a Santa hat. ?xmas=1 / ?xmas=0 forces it on or off.
+  function isXmas() {
+    const q = location.search.match(/[?&]xmas=([01])/);
+    return q ? q[1] === '1' : new Date(G.now()).getMonth() === 11;
+  }
+  // a little greeting once a day on 24-26 December
+  function xmasHello(p, busy) {
+    const d = new Date(G.now()), day = d.getDate();
+    if (d.getMonth() !== 11 || day < 24 || day > 26) return;
+    const k = 'doggogotchi.xmasHello', today = d.toDateString();
+    try { if (localStorage.getItem(k) === today) return; localStorage.setItem(k, today); } catch (e) { /* private mode: just greet */ }
+    setTimeout(() => {
+      toast(`🎄 Merry Christmas from ${p.name}! 🎁`, 5000);
+      S.confetti();
+      petAnim('anim-jump', 900);
+    }, busy ? 4800 : 900);
   }
 
   function tick() {
@@ -93,9 +112,11 @@
     }
 
     const hour = new Date(G.now()).getHours();
-    const bgKey = (ui.outside ? 'g' : 'r') + hour;
+    const xmas = isXmas();
+    const bgKey = (ui.outside ? 'g' : 'r') + hour + (xmas ? 'x' + p.name : '');
     if (bgKey !== ui.lastBg) {
-      $('bg').innerHTML = ui.outside ? S.garden(hour) : S.room(hour);
+      const bgOpt = { xmas, name: p.name };
+      $('bg').innerHTML = ui.outside ? S.garden(hour, bgOpt) : S.room(hour, bgOpt);
       ui.lastBg = bgKey;
     }
     $('scene').classList.toggle('lights-off', p.flags.asleep && !ui.outside);
@@ -108,9 +129,10 @@
       dirty: s.hygiene < G.LOW,
       buddy: G.isBestBuddy(p),
       scarf: G.state.settings.scarf,
+      santa: xmas,
     };
     opt.blanket = opt.pose === 'lie' && p.flags.asleep;
-    const key = [p.species, p.stage, mood, opt.pose, opt.chubby, opt.dirty, opt.buddy, opt.scarf, opt.blanket].join('|');
+    const key = [p.species, p.stage, mood, opt.pose, opt.chubby, opt.dirty, opt.buddy, opt.scarf, opt.blanket, opt.santa].join('|');
     if (key !== ui.lastKey) {
       $('pet').innerHTML = G.art.build(p.species, p.stage, mood, opt);
       $('petWrap').dataset.mood = mood;

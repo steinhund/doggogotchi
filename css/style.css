@@ -539,6 +539,12 @@ select, input:not([type]) {
 @keyframes flap { to { transform: scaleX(0.35); } }
 @keyframes firefly { 0%, 100% { opacity: 0.15; translate: 0 0; } 50% { opacity: 1; translate: 6px -8px; } }
 @keyframes twinkle { 50% { opacity: 0.35; } }
+/* December: falling snow and twinkling fairy lights */
+.snow circle { animation: snowfall var(--d, 9s) linear infinite; opacity: 0.9; }
+.snow.win circle { animation-name: snowwin; }
+.xl { animation: twinkle 1.8s ease-in-out infinite; }
+@keyframes snowfall { from { transform: translate(-6px, -260px); } 50% { transform: translate(8px, 0); } to { transform: translate(-6px, 260px); } }
+@keyframes snowwin { from { transform: translate(-3px, -70px); } 50% { transform: translate(4px, 0); } to { transform: translate(-3px, 70px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .logo .lt, .logo-paw, .ob-float, .pick-sun, .ob-spot, #obNext { animation: none !important; }

@@ -126,6 +126,7 @@ Touch targets are at least 48 px, and the app works with a thumb only.
   - the art costs nothing and needs no image files.
 - **Idle animation:** a breathing scale (1.00 ↔ 1.03), blinking every 3–6 s at random, a tail wag, and an occasional look-around or sit.
 - **Mood shows on the face:** eyebrow angle, mouth shape, ears down when sad, a green tint when sick.
+- **Christmas (all of December):** fairy lights instead of the bunting, snow outside the window, a decorated tree with presents, two stockings (one with the pet's initial), a snowy garden with a snowman and paw prints, falling snow, and a red Santa hat on the dogs. On 24–26 December the pet says Merry Christmas once a day.
 
 ---
 
@@ -183,6 +184,7 @@ doggogotchi/
 ### Debug helpers
 
 - `?debug=1` shows a panel to fast-forward time (+1 h, +1 day), set stats and force a stage. This is essential for testing growth and sickness without waiting days.
+- `?xmas=1` / `?xmas=0` forces the Christmas look on or off, whatever the date.
 
 ---
 
