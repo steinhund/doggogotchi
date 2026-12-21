@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
   <main id="app">
@@ -23,9 +23,9 @@
         <h1 id="logo" class="logo" aria-label="Doggogotchi">Doggogotchi</h1>
         <p class="ob-sub">Choose your new friend</p>
         <div class="carousel-wrap">
-          <button id="obPrev" class="ob-arrow" aria-label="Previous pet">‹</button>
+          <button id="obPrev" class="ob-arrow" aria-label="Previous pet" data-ico="prev">‹</button>
           <div id="carousel" class="carousel"></div>
-          <button id="obNextPet" class="ob-arrow right" aria-label="Next pet">›</button>
+          <button id="obNextPet" class="ob-arrow right" aria-label="Next pet" data-ico="next">›</button>
         </div>
         <div id="obDots" class="ob-dots"></div>
         <button id="obNext" class="primary">Next</button>
@@ -39,12 +39,12 @@
         <div class="name-tag"><span id="obTag"></span></div>
         <div class="name-row">
           <input id="nameInput" maxlength="14" autocomplete="off" placeholder="Biscuit" aria-label="Pet name">
-          <button id="dice" aria-label="Random name">🎲</button>
+          <button id="dice" aria-label="Random name" data-ico="die">🎲</button>
         </div>
         <p id="nameErr" class="error"></p>
         <div class="choices">
           <button id="obBack">Back</button>
-          <button id="obAdopt" class="primary">Adopt ❤</button>
+          <button id="obAdopt" class="primary">Adopt <span class="btn-ico" data-ico="heart">❤</span></button>
         </div>
       </div>
     </section>
@@ -94,10 +94,10 @@
     <div id="debug" class="debug" hidden></div>
   </main>
 
-  <script src="js/core.js?v=16"></script>
-  <script src="js/art.js?v=16"></script>
-  <script src="js/scene.js?v=16"></script>
-  <script src="js/photos.js?v=16"></script>
-  <script src="js/game.js?v=16"></script>
+  <script src="js/core.js?v=17"></script>
+  <script src="js/art.js?v=17"></script>
+  <script src="js/scene.js?v=17"></script>
+  <script src="js/photos.js?v=17"></script>
+  <script src="js/game.js?v=17"></script>
 </body>
 </html>

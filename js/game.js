@@ -784,12 +784,13 @@
   // ================= onboarding =================
   let chosen = 'corgi';
   const TRAITS = {
-    corgi: { bg: '#FFE3C2', tags: ['🦴 Treat lover', '🍖 Always hungry'] },
-    cocker: { bg: '#FFDCC8', tags: ['🤗 Cuddle bug', '🎀 Silky ears'] },
-    dachshund: { bg: '#F2D3C0', tags: ['😴 Sleepy', '🌭 Extra long'] },
-    golden: { bg: '#FFEFC2', tags: ['🎾 Super playful', '💛 Friendly'] },
-    puli: { bg: '#DCD8EA', tags: ['🧶 Dreadlocks', '🛁 Loves baths'] },
-    capybara: { bg: '#E6DCCB', tags: ['♨️ Hot springs', '🧘 Very chill'] },
+    // tags: [icon from G.scene.ui, text]
+    corgi: { bg: '#FFE3C2', tags: [['treat', 'Treat lover'], ['food', 'Always hungry']] },
+    cocker: { bg: '#FFDCC8', tags: [['heart', 'Cuddle bug'], ['bow', 'Silky ears']] },
+    dachshund: { bg: '#F2D3C0', tags: [['sleep', 'Sleepy'], ['sausage', 'Extra long']] },
+    golden: { bg: '#FFEFC2', tags: [['play', 'Super playful'], ['star', 'Friendly']] },
+    puli: { bg: '#DCD8EA', tags: [['yarn', 'Dreadlocks'], ['bath', 'Loves baths']] },
+    capybara: { bg: '#E6DCCB', tags: [['spring', 'Hot springs'], ['leaf', 'Very chill']] },
   };
   const SPECIES_KEYS = () => Object.keys(G.SPECIES);
 
@@ -824,7 +825,7 @@
       return `<button class="pick" data-sp="${k}" style="--card:${t.bg}" aria-label="${sp.name}">
         <div class="pick-art"><div class="pick-sun"></div><div class="pick-svg"></div></div>
         <b>${sp.name}</b><small>${sp.blurb}</small>
-        <div class="chips">${t.tags.map((x) => `<span>${x}</span>`).join('')}</div></button>`;
+        <div class="chips">${t.tags.map(([i, x]) => `<span><i>${S.ui[i]}</i>${x}</span>`).join('')}</div></button>`;
     }).join('');
     $('obDots').innerHTML = SPECIES_KEYS().map((k) => `<button class="dot" data-sp="${k}" aria-label="${G.SPECIES[k].name}"></button>`).join('');
     selectPet(chosen, false);
