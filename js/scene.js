@@ -156,7 +156,7 @@
       `<circle cx="-2.2" cy="25.6" r=".4" fill="#fff"/><circle cx="3" cy="25.6" r=".4" fill="#fff"/>` +
       `<circle cx="0" cy="31.6" r="2.6" fill="#FF5F5F" stroke="#5b3a29" stroke-width="1.2"/><circle cx="-.8" cy="30.8" r=".8" fill="#fff" opacity=".9"/></g>`;
     const stockings = stocking(64, santa) + stocking(128, reindeer);
-    const xmasTree = `<g transform="translate(298 392)">
+    const xmasTree = `<g transform="translate(262 392)">
         <ellipse cx="0" cy="1" rx="52" ry="6" fill="#5b3a29" opacity=".15"/>
         <rect x="-5" y="-30" width="10" height="14" fill="#B07A50" ${W}/>
         <path d="M-13 0 L13 0 L16 -18 L-16 -18 Z" fill="#E8637A" ${W}/><path d="M-15 -10 H15" stroke="#fff" stroke-width="2.5" opacity=".7"/>
@@ -169,6 +169,79 @@
         <circle cy="-124" r="16" fill="#FFE9A8" opacity=".5" class="xl"/><path d="${STAR}" transform="translate(0 -124)" fill="#FFE27A" ${sw(W, 2)}/>
         <g transform="translate(-46 -22)"><rect x="0" y="0" width="26" height="22" rx="3" fill="#85B7EB" ${sw(W, 2)}/><path d="M13 0 V22 M0 9 H26" stroke="#F4A6B4" stroke-width="4"/><path d="M13 0 q-9 -9 -11 -2 q2 4 11 2 q9 -9 11 -2 q-2 4 -11 2" fill="#F4A6B4" ${sw(W, 1.6)}/></g>
         <g transform="translate(14 -15)"><rect x="0" y="0" width="24" height="15" rx="3" fill="#E24B4A" ${sw(W, 2)}/><path d="M12 0 V15" stroke="#F6C945" stroke-width="4"/><path d="M12 0 q-7 -7 -9 -1 q2 3 9 1 q7 -7 9 -1 q-2 3 -9 1" fill="#F6C945" ${sw(W, 1.6)}/></g>
+      </g>`;
+
+    // ---- our keepsakes ----
+    // dancesport trophies on the windowsill: a gold cup with a medal, a dancing couple on a column, a silver cup
+    const thin = (w) => `stroke="#5b3a29" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+    const cup = (x, k, gold) => {
+      const [c, hi, lo] = gold ? ['#F6C945', '#FFF1B8', '#E0A92E'] : ['#D5DBE8', '#FFFFFF', '#A9B2C6'];
+      return `<g transform="translate(${x} 232) scale(${k})"><rect x="-8" y="-6" width="16" height="6" rx="1.5" fill="#B07A50" ${thin(1.6)}/>` +
+        `<path d="M-2.5 -6 L-1.5 -12 H1.5 L2.5 -6 Z M-5 -6 H5" fill="${c}" ${thin(1.6)}/>` +
+        `<path d="M-9 -16 Q-15 -26 -8 -27 M9 -16 Q15 -26 8 -27" fill="none" ${thin(1.8)}/><path d="M-9 -16 Q-15 -26 -8 -27 M9 -16 Q15 -26 8 -27" fill="none" stroke="${c}" stroke-width=".9" stroke-linecap="round"/>` +
+        `<path d="M-9 -29 H9 Q9 -13 0 -12 Q-9 -13 -9 -29 Z" fill="${c}" ${thin(1.6)}/><ellipse cx="0" cy="-29" rx="9" ry="2" fill="${lo}" ${thin(1.4)}/>` +
+        `<path d="M-5.5 -25 Q-5.5 -17 -2 -15" fill="none" stroke="${hi}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    };
+    // a medal on a ribbon, leaning on the gold cup
+    const medal = `<g transform="translate(86 232)"><path d="M-3 -16 L-1 -6 M3 -16 L1 -6" stroke="#4F86C6" stroke-width="2.4" stroke-linecap="round"/><path d="M0 -16 L0 -6" stroke="#E8637A" stroke-width="1.6"/>` +
+      `<circle cx="0" cy="-4" r="3.6" fill="#F6C945" ${thin(1.3)}/><path d="M-1 -5 l1 -1 l1 1" fill="none" stroke="#FFF1B8" stroke-width=".9"/></g>`;
+    // the tallest one: a wooden base, a gold column and a ballroom couple on top (he holds her, her skirt flies out)
+    const dancers = `<g transform="translate(98 232)"><rect x="-8" y="-7" width="16" height="7" rx="1.5" fill="#B07A50" ${thin(1.6)}/><rect x="-5" y="-11" width="10" height="4" rx="1" fill="#8E5A36" ${thin(1.4)}/>` +
+      `<rect x="-3" y="-27" width="6" height="16" rx="1" fill="#F6C945" ${thin(1.5)}/><path d="M-1.2 -25 V-13" stroke="#FFF1B8" stroke-width="1.1" stroke-linecap="round"/><rect x="-5.5" y="-29" width="11" height="2.6" rx="1" fill="#E0A92E" ${thin(1.3)}/>` +
+      `<g fill="#F6C945" ${thin(1.2)}><circle cx="-3.2" cy="-42" r="1.9"/><path d="M-4.6 -39.6 L-1.8 -39.6 L-1.6 -34 L-1 -29 L-2.6 -29 L-3.2 -33.6 L-3.8 -29 L-5.4 -29 L-4.8 -34 Z"/>` +
+      `<circle cx="3" cy="-43" r="1.8"/><path d="M1.8 -40.8 L3.8 -40.8 L4.4 -36 Q8 -32 10 -29.6 Q4 -30.4 -0.6 -29.6 Q1 -33 1.8 -36 Z"/>` +
+      `<path d="M-1.8 -38.6 L2 -38.4 M3.8 -40 L6.6 -44.6 M-4.6 -38.8 L-6.6 -43.6" fill="none"/></g></g>`;
+    const trophies = `<g opacity=".14" fill="#5b3a29"><ellipse cx="80" cy="232" rx="10" ry="1.6"/><ellipse cx="99" cy="232" rx="10" ry="1.6"/><ellipse cx="113" cy="232" rx="7" ry="1.4"/></g>` +
+      cup(79, 0.92, true) + medal + dancers + cup(113, 0.7, false) +
+      `<path d="M71 197 l1 2.4 l2.4 1 l-2.4 1 l-1 2.4 l-1 -2.4 l-2.4 -1 l2.4 -1 Z" fill="#FFF6C2" class="tw"/>`;
+
+    // the Puli string puppet: a cross of wood on a nail, two long strings, and a black corded Puli made of strings
+    const fringe = (x0, x1, y, h) => { let d = ''; for (let x = x1; x > x0 + 0.1; x -= 3) d += ` Q${x - 1.5} ${y + h} ${x - 3} ${y}`; return d; };
+    const puppet = `<g transform="translate(222 186)">
+        <path d="M0 0 L-7 9 M0 0 L7 9" stroke="#5b3a29" stroke-width="1.2" fill="none"/><circle r="2.4" fill="#C9CFE3" ${thin(1.4)}/>
+        <path d="M-15 10 H15" stroke="#5b3a29" stroke-width="6" stroke-linecap="round"/><path d="M-15 10 H15" stroke="#D9A06B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M0 3 V17" stroke="#5b3a29" stroke-width="6" stroke-linecap="round"/><path d="M0 3 V17" stroke="#D9A06B" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-13 10 Q-16 28 -15 44 M13 10 Q13 30 11 48" fill="none" stroke="#8a6f5c" stroke-width="1.1"/>
+        <ellipse cx="0" cy="84" rx="26" ry="3" fill="#7a4a2c" opacity=".12"/>
+        <g transform="rotate(-3 0 64)">
+          <path d="M17 52 q10 -9 13 -2 q2 6 -5 6" fill="none" stroke="#5b3a29" stroke-width="6" stroke-linecap="round"/><path d="M17 52 q10 -9 13 -2 q2 6 -5 6" fill="none" stroke="#2E2622" stroke-width="3.4" stroke-linecap="round"/>
+          ${[[-1, 70, 11], [7, 71, 10], [15, 70, 11], [21, 69, 10]].map(([x, y, h]) => `<path d="M${x - 3} ${y - 6} H${x + 3} V${y + h - 6}${fringe(x - 3, x + 3, y + h - 6, 3)} Z" fill="#2E2622" ${thin(1.4)}/>`).join('')}
+          <path d="M-10 52 Q0 45 14 48 Q26 51 25 64 L25 68${fringe(-10, 25, 68, 6)} Z" fill="#2E2622" ${thin(1.8)}/>
+          <path d="M-28 54 Q-28 43 -17 42 Q-6 42 -5 53 L-5 63${fringe(-28, -5, 63, 6)} Z" fill="#2E2622" ${thin(1.8)}/>
+          <path d="M-4 52 q2 8 0 15 M2 50 q2 9 0 18 M8 49 q2 9 0 19 M14 49 q2 9 0 19 M20 51 q2 9 0 17 M-24 47 q1 8 -1 15 M-18 45 q1 9 -1 18 M-12 45 q1 9 -1 18" fill="none" stroke="#54463f" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M-25 46 Q-18 41.5 -9 45 M-2 48.5 Q8 45.5 17 48.5" fill="none" stroke="#8a7a70" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M-29.5 57 q-2.2 0 -2.2 -2 q0 -2.2 2.4 -2" fill="#1d1613" ${thin(1.2)}/><circle cx="-30.6" cy="54.2" r=".6" fill="#fff"/>
+          <path d="M-27 60 q1.2 3.6 3.4 1.4" fill="#F28CB1" stroke="#5b3a29" stroke-width="1"/>
+          <circle cx="-22" cy="52.5" r="1.1" fill="#fff"/><circle cx="-15" cy="52" r="1.1" fill="#fff"/>
+        </g>
+        <circle cx="-15" cy="44" r="1.3" fill="#8a6f5c"/><circle cx="11" cy="48" r="1.3" fill="#8a6f5c"/>
+      </g>`;
+
+    // the grey wingback armchair, with the yellow bear pillow on the seat
+    const bear = `<g transform="translate(0 -60)">
+        <circle cx="-13" cy="-15" r="6.5" fill="#A0703F" ${thin(2)}/><circle cx="13" cy="-15" r="6.5" fill="#A0703F" ${thin(2)}/>
+        <circle cx="-13" cy="-15" r="3" fill="#D9A877"/><circle cx="13" cy="-15" r="3" fill="#D9A877"/>
+        <path d="M-19 -16 Q0 -12 19 -16 Q15.5 0 19 16 Q0 12.5 -19 16 Q-15.5 0 -19 -16 Z" fill="#FFD45C" ${thin(2.2)}/>
+        <path d="M-15 -11 Q-4 -9 6 -10.5" fill="none" stroke="#FFF1B8" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+        <ellipse cx="0" cy="4" rx="7" ry="5" fill="#FFF1B8" ${thin(1.4)}/>
+        <circle cx="-6.5" cy="-2" r="1.6" fill="#3a2418"/><circle cx="6.5" cy="-2" r="1.6" fill="#3a2418"/><circle cx="-6" cy="-2.6" r=".5" fill="#fff"/><circle cx="7" cy="-2.6" r=".5" fill="#fff"/>
+        <path d="M-1.8 2 h3.6 l-1.8 2 Z" fill="#7a4a2c" stroke="#5b3a29" stroke-width="1" stroke-linejoin="round"/><path d="M-2.4 5.8 q1.2 1.4 2.4 0 q1.2 1.4 2.4 0" fill="none" stroke="#5b3a29" stroke-width="1" stroke-linecap="round"/>
+        <ellipse cx="-11" cy="3" rx="2.4" ry="1.4" fill="#F4A6B4" opacity=".9"/><ellipse cx="11" cy="3" rx="2.4" ry="1.4" fill="#F4A6B4" opacity=".9"/>
+        <path d="M-19 -16 l-2 -2 M19 -16 l2 -2 M-19 16 l-2 2 M19 16 l2 2" stroke="#5b3a29" stroke-width="2" stroke-linecap="round"/>
+      </g>`;
+    const chair = (x, y) => `<g transform="translate(${x} ${y}) scale(.92)">
+        <ellipse cx="2" cy="1" rx="48" ry="6" fill="#5b3a29" opacity=".15"/>
+        <path d="M-30 -10 L-31 0 M30 -10 L31 0" stroke="#5b3a29" stroke-width="6" stroke-linecap="round"/><path d="M-30 -10 L-31 0 M30 -10 L31 0" stroke="#8E5A36" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-30 -40 L-32 -86 Q-30 -98 0 -99 Q30 -98 32 -86 L30 -40 Z" fill="#A9AEB8" ${W}/>
+        <path d="M-31 -84 Q-46 -82 -46 -66 Q-44 -52 -34 -46 L-31 -48 Z" fill="#B9BEC7" ${W}/><path d="M31 -84 Q46 -82 46 -66 Q44 -52 34 -46 L31 -48 Z" fill="#9CA1AC" ${W}/>
+        <path d="M-24 -88 Q0 -95 24 -88" fill="none" stroke="#C9CDD5" stroke-width="3" stroke-linecap="round"/>
+        <g fill="#8C919C">${[[-14, -80], [0, -82], [14, -80], [-7, -70], [7, -70]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="1.6"/>`).join('')}</g>
+        <path d="M-32 -42 Q0 -48 32 -42 L33 -30 Q0 -34 -33 -30 Z" fill="#B9BEC7" ${W}/>
+        ${bear}
+        <path d="M-44 -50 Q-44 -58 -36 -58 Q-28 -58 -28 -50 L-28 -14 H-44 Z" fill="#B9BEC7" ${W}/><path d="M44 -50 Q44 -58 36 -58 Q28 -58 28 -50 L28 -14 H44 Z" fill="#9CA1AC" ${W}/>
+        <circle cx="-36" cy="-50" r="4.5" fill="none" stroke="#8C919C" stroke-width="2"/><circle cx="36" cy="-50" r="4.5" fill="none" stroke="#83888F" stroke-width="2"/>
+        <path d="M-40 -55 Q-36 -57 -32 -55" fill="none" stroke="#D7DAE0" stroke-width="2" stroke-linecap="round"/>
+        <path d="M-44 -30 H44 V-12 Q0 -8 -44 -12 Z" fill="#A9AEB8" ${W}/><path d="M-40 -24 H40" stroke="#C9CDD5" stroke-width="2" stroke-linecap="round" opacity=".8"/>
       </g>`;
 
     return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" class="bg-svg">
@@ -202,6 +275,7 @@
       <rect x="30" y="232" width="140" height="11" rx="4" fill="#C98B5E" ${W}/>
       <g transform="translate(130 204)"><path d="M-10 28 L10 28 L8 12 L-8 12 Z" fill="#D9784E" ${W}/><rect x="-5" y="-6" width="10" height="20" rx="5" fill="#7BBF6A" ${W}/><path d="M-5 4 h-5 v-8" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/><path d="M5 0 h5 v-7" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/><circle cx="0" cy="-8" r="3" fill="#F4A6B4"/></g>
       <g transform="translate(58 214)"><rect x="-9" y="0" width="18" height="18" rx="3" fill="#85B7EB" ${W}/><circle cx="0" cy="-6" r="8" fill="#FFE27A" ${W}/><circle cx="0" cy="-6" r="3" fill="#E8637A"/></g>
+      ${trophies}
 
       <rect x="30" y="243" width="140" height="6" rx="3" fill="#7a4a2c" opacity=".12"/>
       <!-- polaroid + shelf + picture (with soft shadows on the wall) -->
@@ -211,6 +285,7 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
         <path d="M10 44 L14 22 L34 22 L38 44 Z" fill="#E8637A" ${W}/><path d="M24 22 Q12 4 18 -4 Q26 6 24 22 Q28 0 40 0 Q36 16 24 22" fill="#6FBF73" ${W}/>
         <circle cx="66" cy="27" r="16" fill="#FFF6E9" ${W}/><path d="M66 17 V27 L73 31" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/>
         <rect x="88" y="20" width="8" height="24" rx="2" fill="#85B7EB" ${W}/><rect x="96" y="24" width="8" height="20" rx="2" fill="#FFE27A" ${W}/><rect x="104" y="18" width="7" height="26" rx="2" fill="#AFA9EC" ${W} transform="rotate(8 108 44)"/></g>
+      ${puppet}
 
       <!-- floor -->
       ${planks}
@@ -242,9 +317,12 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
 
       ${xmas ? xmasTree : ''}
       <!-- toy basket -->
-      <g transform="translate(300 352)"${xmas ? ' display="none"' : ''}><circle cx="14" cy="6" r="11" fill="#D7E86A" ${W}/><path d="M5 0 Q14 6 5 13 M23 0 Q14 6 23 13" fill="none" stroke="#fff" stroke-width="2"/>
+      <g transform="translate(98 364) scale(.9)"><circle cx="14" cy="6" r="11" fill="#D7E86A" ${W}/><path d="M5 0 Q14 6 5 13 M23 0 Q14 6 23 13" fill="none" stroke="#fff" stroke-width="2"/>
         <path d="M30 6 q6 -14 14 -6" fill="none" stroke="#E8637A" stroke-width="5" stroke-linecap="round"/>
         <path d="M0 10 L50 10 L45 38 L5 38 Z" fill="#D9A06B" ${W}/><path d="M4 20 H46 M6 29 H44" stroke="#B07A50" stroke-width="2.5"/><path d="M15 10 V38 M25 10 V38 M35 10 V38" stroke="#B07A50" stroke-width="2"/></g>
+
+      <!-- the reading corner: armchair under the lamp -->
+      ${chair(322, 404)}
 
       <!-- bowls -->
       <ellipse cx="342" cy="451" rx="24" ry="4" fill="#5b3a29" opacity=".14"/><ellipse cx="372" cy="465" rx="20" ry="3.5" fill="#5b3a29" opacity=".14"/>

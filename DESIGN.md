@@ -130,6 +130,7 @@ Touch targets are at least 48 px, and the app works with a thumb only.
 - **Body shape:** big cute heads, but leaner bodies closer to the real breeds: a chest narrower at the shoulders than the hips, legs close together. Each breed has its own width (slimmest: Cocker and Dachshund; chunkiest: Capybara).
 - **Dark coats (Cocker, Puli):** a soft light edge (rim light) along the ears, head, body and outer cords, so the shape doesn't melt into the dark outline on a phone.
 - **Mood shows on the face:** eyebrow angle, mouth shape, ears down when sad, a green tint when sick.
+- **Our keepsakes in the room:** dancesport trophies on the windowsill (a gold cup with a medal, a dancing couple on a column, a silver cup), the black Puli string puppet hanging from a nail under the polaroid, and a reading corner on the right: the grey wingback armchair under the floor lamp with the yellow bear pillow on it. The toy basket stands by the bed all year; in December the tree stands just left of the armchair.
 - **Christmas (all of December):** fairy lights instead of the bunting, snow outside the window, a decorated tree with presents, our two red stockings from home (one with Santa, one with a reindeer), a snowy garden with a snowman and paw prints, falling snow, and a red Santa hat on the dogs. On 24–26 December the pet says Merry Christmas once a day.
 
 ---

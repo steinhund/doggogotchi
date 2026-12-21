@@ -1027,7 +1027,7 @@
       S.confetti(50);
       S.burst('star', 50, 40, 8, 60);
       await petAnim('anim-spin', 1000);
-      toast(`:party: ${p.name} grew up! Now a ${G.STAGES[p.stage]}.`, 4500);
+      toast(`:party: ${p.name} grew up! Now ${/^[AEIOU]/.test(G.STAGES[p.stage]) ? 'an' : 'a'} ${G.STAGES[p.stage]}.`, 4500);
       await petAnim('anim-jump', 900);
       await wait(600);
       rays.remove();
