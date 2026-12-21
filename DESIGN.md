@@ -126,6 +126,7 @@ Touch targets are at least 48 px, and the app works with a thumb only.
   - the art costs nothing and needs no image files.
 - **Idle animation:** a breathing scale (1.00 ↔ 1.03), blinking every 3–6 s at random, a tail wag, and an occasional look-around or sit.
 - **Depth:** perspective floor planks, soft shadows under furniture and frames, the window light landing on the rug as a sunny patch, a wooden sign with the pet's name above the bed, a warm tint in the evening and a cool one at night; in the garden far hills with a hazy tree line, a path to the doghouse and flowers along the fence.
+- **Game screen and buttons:** drawn in the same style as the art. Hand-drawn SVG icons replace emoji, so they look the same on every phone; they live in `G.scene.ui`. The header, gauges and action bar use the dotted wallpaper pattern. Each action button has its own pastel and a glossy top. Badges are outlined pills, and the toast is a white note.
 - **Body shape:** big cute heads, but leaner bodies closer to the real breeds: a chest narrower at the shoulders than the hips, legs close together. Each breed has its own width (slimmest: Cocker and Dachshund; chunkiest: Capybara).
 - **Dark coats (Cocker, Puli):** a soft light edge (rim light) along the ears, head, body and outer cords, so the shape doesn't melt into the dark outline on a phone.
 - **Mood shows on the face:** eyebrow angle, mouth shape, ears down when sad, a green tint when sick.

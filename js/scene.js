@@ -384,6 +384,38 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
     </svg>`;
   }
 
+  // ---- hand-drawn UI icons (same ink outline as the art), used instead of emoji so they look the same on every phone ----
+  const U = 'stroke="#5b3a29" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+  const uiSvg = (body) => `<svg viewBox="0 0 40 40" class="ui-ico" aria-hidden="true">${body}</svg>`;
+  const bowlIcon = (n) => `<path d="M5 18 L9.5 31 Q20 35.5 30.5 31 L35 18 Z" fill="#E8637A" ${U}/><path d="M11 25.5 H29" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>` +
+    `<ellipse cx="20" cy="18" rx="15" ry="4.6" fill="#F9E1C8" ${U}/>` +
+    [[14, 16.5], [20, 15], [26, 16.5], [17, 12.5], [23, 12.5]].slice(0, n).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.3" fill="#B06E3A" stroke="#5b3a29" stroke-width="1.8"/><circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#E0A26E"/>`).join('');
+  const ui = {
+    food: uiSvg(bowlIcon(3)),
+    meal: uiSvg(bowlIcon(5)),
+    play: uiSvg(`<circle cx="20" cy="20" r="14" fill="#D7E86A" ${U}/><path d="M8.5 13 Q19 20 8.5 28 M31.5 12 Q21 20 31.5 28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="14.5" cy="12" rx="3" ry="1.8" fill="#fff" opacity=".7" transform="rotate(-30 14.5 12)"/>`),
+    energy: uiSvg(`<path d="M24 3.5 L8.5 23 H18.5 L15.5 36.5 L31.5 16 H21.5 Z" fill="#FFE27A" ${U}/><path d="M20.5 9 L14 18" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`),
+    clean: uiSvg(`<rect x="4" y="18" width="24" height="14" rx="5" fill="#FFE27A" ${U}/><path d="M5.5 23 H26.5" stroke="#9FD8C0" stroke-width="3.6"/><circle cx="11" cy="28" r="1.4" fill="#E0A92E"/><circle cx="20" cy="28.5" r="1.2" fill="#E0A92E"/>` +
+      `<g fill="#E6F7FF" stroke="#4f86c6" stroke-width="2"><circle cx="30" cy="12" r="6"/><circle cx="21" cy="9" r="3.8"/><circle cx="34" cy="24" r="3.4"/></g><path d="M27.5 10 q1 -2 3 -2.4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`),
+    potty: uiSvg(`<path d="M17 24 L16 36 H24 L23 24" fill="#B07A50" ${U}/><path d="M11 26 Q3.5 25 5 17.5 Q5.5 10.5 12.5 10 Q14.5 3 21.5 3.5 Q29 4 30 11 Q36.5 13 35.5 20 Q34 27 27 26 Q20 29 11 26 Z" fill="#6FBF73" ${U}/>` +
+      `<circle cx="15" cy="13" r="3" fill="#8ED08F"/><circle cx="12" cy="20" r="2.2" fill="#E8637A" stroke="#5b3a29" stroke-width="1.5"/><circle cx="27" cy="17" r="2.2" fill="#E8637A" stroke="#5b3a29" stroke-width="1.5"/>`),
+    sleep: uiSvg(`<path d="M21 6 A14.5 14.5 0 1 0 33.5 28 A12 12 0 0 1 21 6 Z" fill="#FFE27A" ${U}/><circle cx="14" cy="17" r="2" fill="#F6C945"/><circle cx="18" cy="27" r="1.5" fill="#F6C945"/>` +
+      `<path d="M26 5 h6 l-6 7 h6 M32.5 15 h4 l-4 4.5 h4" fill="none" stroke="#5b3a29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`),
+    medicine: uiSvg(`<g transform="rotate(-35 20 20)"><rect x="5" y="13" width="30" height="14" rx="7" fill="#fff" ${U}/><path d="M20 13 h8 a7 7 0 0 1 0 14 h-8 Z" fill="#85B7EB" ${U}/><path d="M9 17 q2 -2 5 -2" stroke="#E6F1FB" stroke-width="2" stroke-linecap="round" fill="none"/></g>`),
+    treat: uiSvg(`<g fill="#F9E1C8" ${U}><circle cx="9" cy="15" r="5.2"/><circle cx="9" cy="25" r="5.2"/><circle cx="31" cy="15" r="5.2"/><circle cx="31" cy="25" r="5.2"/></g>` +
+      `<rect x="8" y="14.5" width="24" height="11" fill="#F9E1C8"/><path d="M9 14.2 H31 M9 25.8 H31" stroke="#5b3a29" stroke-width="2.6" stroke-linecap="round"/><path d="M12 18 H25" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`),
+    bath: uiSvg(`<g fill="#fff" stroke="#4f86c6" stroke-width="2"><circle cx="11" cy="14" r="5"/><circle cx="19" cy="11" r="6"/><circle cx="28" cy="13" r="5"/></g>` +
+      `<path d="M3.5 19 H36.5 Q35.5 31 27 32.5 H13 Q4.5 31 3.5 19 Z" fill="#fff" ${U}/><path d="M6 21.5 H34" stroke="#B5D4F4" stroke-width="3.5" stroke-linecap="round"/><path d="M11 32 l-2 4 M29 32 l2 4" ${U}/>`),
+    scoop: uiSvg(`<path d="M24 21 L35 6" stroke="#5b3a29" stroke-width="6" stroke-linecap="round"/><path d="M24 21 L35 6" stroke="#B07A50" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M5 19 H25 L27.5 34 H7.5 Z" fill="#85B7EB" ${U}/><path d="M9 24 H25" stroke="#fff" stroke-width="2.2" opacity=".6"/><path d="M10.5 32.5 Q9.5 29 13 28.5 Q12.5 25.5 16 24.5 Q19.5 25.5 18.5 28.5 Q22 29 21 32.5 Z" fill="#A0703F" stroke="#5b3a29" stroke-width="1.6" stroke-linejoin="round"/>`),
+    wake: uiSvg(`<g stroke="#5b3a29" stroke-width="2.6" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path d="M20 3.5 V8" transform="rotate(${a} 20 20)"/>`).join('')}</g>` +
+      `<circle cx="20" cy="20" r="9.5" fill="#FFD45C" ${U}/><circle cx="16.5" cy="16.5" r="2.6" fill="#fff" opacity=".75"/>`),
+    gear: uiSvg(`<g fill="#FFE7A0" ${U}>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="16.5" y="3.5" width="7" height="9" rx="2.2" transform="rotate(${a} 20 20)"/>`).join('')}</g>` +
+      `<circle cx="20" cy="20" r="11.5" fill="#FFE7A0" ${U}/><circle cx="20" cy="20" r="4.5" fill="#fff" ${U}/>`),
+    heart: uiSvg(`<path d="M20 34 C7 25.5 4 18.5 4 13.5 a8 8 0 0 1 16 -2.5 a8 8 0 0 1 16 2.5 c0 5 -3 12 -16 20.5 Z" fill="#E8637A" ${U}/><ellipse cx="11.5" cy="13" rx="3" ry="2" fill="#fff" opacity=".75" transform="rotate(-30 11.5 13)"/>`),
+    paw: uiSvg(`<g fill="#5b3a29"><ellipse cx="20" cy="26" rx="9" ry="7.5"/><circle cx="8.5" cy="16" r="4"/><circle cx="15" cy="9" r="4"/><circle cx="25" cy="9" r="4"/><circle cx="31.5" cy="16" r="4"/></g>`),
+  };
+
   const props = {
     bowl: (food) => {
       const n = food === true ? 5 : food === false ? 0 : food;
@@ -486,5 +518,5 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
     } catch (e) { /* audio not available */ }
   }
 
-  G.scene = { pickPhotos, onboardBg, room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
+  G.scene = { ui, pickPhotos, onboardBg, room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
 })();

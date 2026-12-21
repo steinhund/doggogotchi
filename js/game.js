@@ -14,13 +14,15 @@
   };
 
   const GAUGES = [
-    ['hunger', '🍖', 'Food'], ['fun', '🎾', 'Fun'], ['energy', '⚡', 'Energy'],
-    ['hygiene', '🛁', 'Clean'], ['bladder', '🌳', 'Potty'],
+    ['hunger', 'food', 'Food'], ['fun', 'play', 'Fun'], ['energy', 'energy', 'Energy'],
+    ['hygiene', 'clean', 'Clean'], ['bladder', 'potty', 'Potty'],
   ];
   const NEED_EMOJI = { hunger: '🍖', fun: '🎾', energy: '💤', hygiene: '🛁', bladder: '🌳' };
 
   // ================= boot =================
   function boot() {
+    // hand-drawn icons instead of emoji (the emoji in the HTML are only a fallback)
+    document.querySelectorAll('[data-ico]').forEach((el) => { if (S.ui[el.dataset.ico]) el.innerHTML = S.ui[el.dataset.ico]; });
     if (new URLSearchParams(location.search).has('debug')) setupDebug();
     G.state = G.load();
     if (!G.state) return showOnboarding();
@@ -93,7 +95,7 @@
   // ================= rendering =================
   function buildHud() {
     $('hud').innerHTML = GAUGES.map(([k, icon, label]) =>
-      `<div class="gauge" id="g-${k}" title="${label}"><div class="ring"><span>${icon}</span></div><small>${label}</small></div>`
+      `<div class="gauge" id="g-${k}" title="${label}"><div class="ring"><span>${S.ui[icon]}</span></div><small>${label}</small></div>`
     ).join('');
   }
 
@@ -101,7 +103,7 @@
     const p = pet(), s = p.stats;
     $('petName').textContent = p.name;
     $('stageBadge').textContent = `${G.STAGES[p.stage]} · day ${Math.floor(G.ageDays(p)) + 1}`;
-    $('bond').textContent = `❤ ${Math.round(s.bond)}`;
+    $('bond').innerHTML = `${S.ui.heart}<b>${Math.round(s.bond)}</b>`;
 
     for (const [k] of GAUGES) {
       const v = Math.round(k === 'bladder' ? 100 - s.bladder : s[k]);
@@ -156,7 +158,9 @@
 
     // action bar
     $('btnMedicine').hidden = !(p.flags.sick && !p.flags.medicine);
-    $('btnSleep').querySelector('.ico').textContent = p.flags.asleep ? '☀️' : '💤';
+    const sIco = p.flags.asleep ? 'wake' : 'sleep';
+    const ico = $('btnSleep').querySelector('.ico');
+    if (ico.dataset.ico !== sIco) { ico.dataset.ico = sIco; ico.innerHTML = S.ui[sIco]; }
     $('btnSleep').querySelector('.lbl').textContent = p.flags.asleep ? 'Wake' : 'Sleep';
     $('actions').classList.toggle('asleep', p.flags.asleep);
 
@@ -226,8 +230,8 @@
   const ACTIONS = {
     feed: () => openSheet(`<h3>Feed ${esc(pet().name)}</h3>
       <div class="choices">
-        <button class="choice" data-feed="meal"><span class="big">🥣</span>Meal<small>Fills the tummy</small></button>
-        <button class="choice" data-feed="treat"><span class="big">🦴</span>Treat<small>A little snack, +fun</small></button>
+        <button class="choice" data-feed="meal"><span class="big">${S.ui.meal}</span>Meal<small>Fills the tummy</small></button>
+        <button class="choice" data-feed="treat"><span class="big">${S.ui.treat}</span>Treat<small>A little snack, +fun</small></button>
       </div>`),
     play: doPlay,
     potty: doPotty,
@@ -235,8 +239,8 @@
       const n = pet().poops.length;
       openSheet(`<h3>Clean up</h3>
       <div class="choices">
-        <button class="choice" data-clean="bath"><span class="big">🛁</span>Bath<small>Squeaky clean</small></button>
-        <button class="choice" data-clean="scoop" ${n ? '' : 'data-empty="1"'}><span class="big">🧹</span>Scoop<small>${n ? `${n} mess${n > 1 ? 'es' : ''} to clean` : 'All tidy'}</small></button>
+        <button class="choice" data-clean="bath"><span class="big">${S.ui.bath}</span>Bath<small>Squeaky clean</small></button>
+        <button class="choice" data-clean="scoop" ${n ? '' : 'data-empty="1"'}><span class="big">${S.ui.scoop}</span>Scoop<small>${n ? `${n} mess${n > 1 ? 'es' : ''} to clean` : 'All tidy'}</small></button>
       </div>`);
     },
     sleep: doSleep,
