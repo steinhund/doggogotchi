@@ -722,13 +722,23 @@
   function openSettings() {
     const p = pet(), st = G.state.settings;
     const hours = (sel) => Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === sel ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('');
-    const buddy = G.isBestBuddy(p) ? 'Best Buddy 👑' : p.stage === 'adult' ? `Bond ${Math.round(p.stats.bond)} / 70 for Best Buddy` : p.stage === 'kid' ? 'Becomes an adult around day 4' : 'Becomes a kid around day 2';
+    const best = G.isBestBuddy(p);
+    const buddy = best ? 'Best Buddy!' : p.stage === 'adult' ? `Bond ${Math.round(p.stats.bond)} / 70 for Best Buddy` : p.stage === 'kid' ? 'Becomes an adult around day 4' : 'Becomes a kid around day 2';
+    const goal = best ? 100 : p.stage === 'adult' ? Math.min(100, (p.stats.bond / 70) * 100) : Math.min(100, (G.ageDays(p) / (p.stage === 'kid' ? 3 : 1)) * 100);
+    const row = (ico, label) => `<span class="set-lbl"><i class="set-ico">${S.ui[ico]}</i><span>${label}</span></span>`;
     openSheet(`<h3>Settings</h3>
-      <div class="info"><b>${esc(p.name)}</b> · ${G.SPECIES[p.species].name} · ${G.STAGES[p.stage]} · day ${Math.floor(G.ageDays(p)) + 1}<br><small>${buddy}</small></div>
-      <label class="row-set"><span>Sound</span><input type="checkbox" id="setSound" ${st.sound ? 'checked' : ''}></label>
-      <div class="row-set"><span>Night time</span><span><select id="setNs">${hours(st.nightStart)}</select> to <select id="setNe">${hours(st.nightEnd)}</select></span></div>
-      <div class="row-set"><span>Bandana colour<br><small>Worn by adults</small></span><span class="swatches">${SCARVES.map((c) => `<button class="sw ${c === st.scarf ? 'on' : ''}" data-scarf="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</span></div>
-      <div class="row-set"><span>Name</span><span class="name-row"><input id="setName" maxlength="14" value="${esc(p.name)}"><button id="setNameSave">Save</button></span></div>
+      <div class="pet-card">
+        <div class="pet-card-art">${G.art.build(p.species, p.stage, 'happy', { pose: 'sit', scarf: st.scarf })}</div>
+        <div class="pet-card-txt"><b>${esc(p.name)}</b><span>${G.SPECIES[p.species].name} · ${G.STAGES[p.stage]} · day ${Math.floor(G.ageDays(p)) + 1}</span>
+          <small><i class="set-ico">${S.ui[best ? 'crown' : 'star']}</i>${buddy}</small>
+          <span class="goal"><span style="width:${goal.toFixed(0)}%"></span></span></div>
+      </div>
+      <div class="set-group">
+      <label class="row-set">${row('speaker', 'Sound')}<input type="checkbox" class="switch" id="setSound" ${st.sound ? 'checked' : ''}></label>
+      <div class="row-set">${row('sleep', 'Night time')}<span class="night"><select id="setNs">${hours(st.nightStart)}</select> to <select id="setNe">${hours(st.nightEnd)}</select></span></div>
+      <div class="row-set">${row('bandana', 'Bandana<br><small>Worn by adults</small>')}<span class="swatches">${SCARVES.map((c) => `<button class="sw ${c === st.scarf ? 'on' : ''}" data-scarf="${c}" style="background-color:${c}" aria-label="Colour ${c}"></button>`).join('')}</span></div>
+      <div class="row-set">${row('paw', 'Name')}<span class="name-row"><input id="setName" maxlength="14" value="${esc(p.name)}"><button id="setNameSave">Save</button></span></div>
+      </div>
       <p class="error" id="setErr"></p>
       <button class="danger" id="setAdopt">Adopt a new pet…</button>`);
   }
@@ -756,6 +766,8 @@
       G.state.settings.scarf = t.dataset.scarf;
       document.querySelectorAll('.sw').forEach((s) => s.classList.toggle('on', s === t));
       ui.lastKey = ''; render(); G.save();
+      const art = $('sheetBody').querySelector('.pet-card-art');
+      if (art) { const p = pet(); art.innerHTML = G.art.build(p.species, p.stage, 'happy', { pose: 'sit', scarf: t.dataset.scarf }); }
     } else if (t.id === 'setNameSave') {
       const v = $('setName').value.trim();
       if (!v) { $('setErr').textContent = 'Give your pet a name.'; return; }
