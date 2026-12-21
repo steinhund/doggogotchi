@@ -426,6 +426,13 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
       `<path d="M20 30 C14 26 13.5 22.5 15.5 20.5 a3 3 0 0 1 4.5 .5 a3 3 0 0 1 4.5 -.5 c2 2 1.5 5.5 -4.5 9.5 Z" fill="#E8637A" stroke="#5b3a29" stroke-width="2" stroke-linejoin="round"/>`),
     lock: uiSvg(`<path d="M12.5 18 V13 a7.5 7.5 0 0 1 15 0 V18" fill="none" stroke="#5b3a29" stroke-width="3.2" stroke-linecap="round"/><path d="M12.5 18 V13 a7.5 7.5 0 0 1 15 0 V18" fill="none" stroke="#C9CDD6" stroke-width="1.2" stroke-linecap="round"/>` +
       `<rect x="7" y="17" width="26" height="19" rx="5" fill="#F6C945" ${U}/><path d="M20 23.5 v5" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="23.5" r="2.6" fill="#5b3a29"/><path d="M10.5 21 h6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/>`),
+    tree: uiSvg(`<path d="M17 31 h6 v6 h-6 Z" fill="#B07A50" ${U}/><path d="M20 4 L31 16 H26 L34 26 H27 L35 32 H5 L13 26 H6 L14 16 H9 Z" fill="#5DB37A" ${U}/><circle cx="16" cy="21" r="2" fill="#E8637A"/><circle cx="24" cy="27" r="2" fill="#FFD45C"/><circle cx="22" cy="14" r="1.8" fill="#85B7EB"/>`),
+    gift: uiSvg(`<rect x="5" y="16" width="30" height="20" rx="3" fill="#E8637A" ${U}/><rect x="3.5" y="11" width="33" height="7" rx="2.5" fill="#F4A6B4" ${U}/><path d="M20 11 V36" stroke="#5b3a29" stroke-width="7"/><path d="M20 11 V36" stroke="#FFD45C" stroke-width="2.8"/>` +
+      `<path d="M20 11 C14 2 7 6 11 10.5 Q14 12 20 11 C26 2 33 6 29 10.5 Q26 12 20 11 Z" fill="#FFD45C" ${U}/>`),
+    sparkle: uiSvg(`<path d="M17 4 Q19 15 29 17 Q19 19 17 30 Q15 19 5 17 Q15 15 17 4 Z" fill="#FFE27A" ${U}/><path d="M30 24 Q31 29 36 30 Q31 31 30 36 Q29 31 24 30 Q29 29 30 24 Z" fill="#FFD0D8" stroke="#5b3a29" stroke-width="2" stroke-linejoin="round"/><circle cx="31" cy="8" r="2.4" fill="#85B7EB" stroke="#5b3a29" stroke-width="1.6"/>`),
+    trophy: uiSvg(`<path d="M11 7 C4 7 4 18 13 19 M29 7 C36 7 36 18 27 19" fill="none" ${U}/><path d="M10 4.5 H30 V12 Q30 23 20 24 Q10 23 10 12 Z" fill="#FFD45C" ${U}/><path d="M17 24 h6 v5 h-6 Z" fill="#F6C945" ${U}/><rect x="11" y="29" width="18" height="7" rx="2" fill="#B07A50" ${U}/><path d="M14 9 v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`),
+    party: uiSvg(`<path d="M5 35 L13 13 L27 27 Z" fill="#AFA9EC" ${U}/><path d="M8.5 25.5 L15 31.5 M11 18.5 L21.5 28.5" stroke="#FFD45C" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M18 11 Q20 6 17 3 M26 17 Q31 15 36 18" fill="none" stroke="#E8637A" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="8" r="2.2" fill="#5DCAA5" stroke="#5b3a29" stroke-width="1.4"/><circle cx="32" cy="10" r="1.8" fill="#FFD45C" stroke="#5b3a29" stroke-width="1.4"/><circle cx="31" cy="26" r="1.8" fill="#85B7EB" stroke="#5b3a29" stroke-width="1.4"/>`),
     gear: uiSvg(`<g fill="#FFE7A0" ${U}>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<rect x="16.5" y="3.5" width="7" height="9" rx="2.2" transform="rotate(${a} 20 20)"/>`).join('')}</g>` +
       `<circle cx="20" cy="20" r="11.5" fill="#FFE7A0" ${U}/><circle cx="20" cy="20" r="4.5" fill="#fff" ${U}/>`),
     heart: uiSvg(`<path d="M20 34 C7 25.5 4 18.5 4 13.5 a8 8 0 0 1 16 -2.5 a8 8 0 0 1 16 2.5 c0 5 -3 12 -16 20.5 Z" fill="#E8637A" ${U}/><ellipse cx="11.5" cy="13" rx="3" ry="2" fill="#fff" opacity=".75" transform="rotate(-30 11.5 13)"/>`),
@@ -534,5 +541,9 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
     } catch (e) { /* audio not available */ }
   }
 
-  G.scene = { ui, pickPhotos, onboardBg, room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
+  // message text with drawn icons: ':heart:' etc. Everything else is escaped (pet names are typed by the player).
+  const rich = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+    .replace(/:([a-z]+):/g, (m, k) => (ui[k] ? `<i class="msg-ico">${ui[k]}</i>` : m));
+
+  G.scene = { ui, rich, pickPhotos, onboardBg, room, garden, props, icons, fx, burst, label, sfx, confetti, rings };
 })();

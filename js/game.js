@@ -62,7 +62,7 @@
     const k = 'doggogotchi.xmasHello', today = d.toDateString();
     try { if (localStorage.getItem(k) === today) return; localStorage.setItem(k, today); } catch (e) { /* private mode: just greet */ }
     setTimeout(() => {
-      toast(`🎄 Merry Christmas from ${p.name}! 🎁`, 5000);
+      toast(`:tree: Merry Christmas from ${p.name}! :gift:`, 5000);
       S.confetti();
       petAnim('anim-jump', 900);
     }, busy ? 4800 : 900);
@@ -84,8 +84,8 @@
     const p = pet();
     for (const e of new Set(evs)) {
       if (e === 'accident') { S.sfx('sad'); say('Oops… sorry!', 3000); if (!pet().flags.asleep) petAnim('anim-shiver', 600); }
-      if (e === 'sick') toast(`${p.name} isn't feeling well. Some medicine 💊 will help.`);
-      if (e === 'cured') { S.sfx('sparkle'); S.burst('sparkle', 50, 50, 8, 30); toast(`${p.name} feels all better! ✨`); }
+      if (e === 'sick') toast(`${p.name} isn't feeling well. Some medicine :medicine: will help.`);
+      if (e === 'cured') { S.sfx('sparkle'); S.burst('sparkle', 50, 50, 8, 30); toast(`${p.name} feels all better! :sparkle:`); }
       if (e === 'woke') { say('Good morning!', 3000); petAnim('anim-stretch', 900); }
       if (e === 'cheered') { S.burst('heart', 50, 45, 6, 24); say("Yay, you're here!", 3000); }
       if (e === 'grew') celebrate();
@@ -147,7 +147,7 @@
     let text = Date.now() < ui.bubbleUntil ? ui.bubbleText : G.bubbleText(p);
     if (ui.outside || (p.flags.asleep && Date.now() >= ui.bubbleUntil) || (ui.busy && Date.now() >= ui.bubbleUntil)) text = '';
     const b = $('bubble');
-    if (b.textContent !== text) b.textContent = text;
+    if (b.dataset.text !== text) { b.dataset.text = text; b.innerHTML = S.rich(text); }
     b.classList.toggle('show', !!text);
 
     // floating Zzz while asleep
@@ -197,7 +197,7 @@
   let toastT;
   function toast(text, ms = 3200) {
     const t = $('toast');
-    t.textContent = text;
+    t.innerHTML = S.rich(text);
     t.classList.add('show');
     clearTimeout(toastT);
     toastT = setTimeout(() => t.classList.remove('show'), ms);
@@ -419,7 +419,7 @@
         setMood('joy'); S.sfx('happy');
         if (round > 0) {
           if (caught === total) { S.confetti(36); S.sfx('grow'); petAnim('anim-spin', 900); }
-          toast(caught === total ? 'Perfect game! 🏆' : `${caught} of ${total}. Good fun!`);
+          toast(caught === total ? 'Perfect game! :trophy:' : `${caught} of ${total}. Good fun!`);
         }
         setTimeout(() => {
           $('scene').classList.remove('spa');
@@ -605,7 +605,7 @@
       await wait(500);
       setMood('joy');
       say('Yuck! …thank you.', 3000);
-      toast('Now let them rest a little 💤');
+      toast('Now let them rest a little :sleep:');
       G.interact(p, 1);
       await wait(800);
     });
@@ -662,7 +662,7 @@
       S.confetti(50);
       S.burst('star', 50, 40, 8, 60);
       await petAnim('anim-spin', 1000);
-      toast(`🎉 ${p.name} grew up! Now a ${G.STAGES[p.stage]}.`, 4500);
+      toast(`:party: ${p.name} grew up! Now a ${G.STAGES[p.stage]}.`, 4500);
       await petAnim('anim-jump', 900);
       await wait(600);
       rays.remove();
@@ -705,7 +705,7 @@
     S.pickPhotos(); ui.lastBg = ''; render();
     S.sfx('grow');
     S.confetti(40);
-    say("Look, it's you two! ❤", 3500);
+    say("Look, it's you two! :heart:", 3500);
     petAnim('anim-jump', 900);
   }
 
