@@ -92,7 +92,7 @@
     </svg>`;
   }
 
-  // opt.xmas: December decorations; opt.name: the pet's name (for the stocking)
+  // opt.xmas: December decorations; opt.name: the pet's name (on the sign above the bed)
   function room(hour, opt = {}) {
     const xmas = !!opt.xmas;
     const sky = skyColor(hour);
@@ -114,21 +114,48 @@
     const bunting = [[30, '#F4A6B4'], [80, '#FFE27A'], [130, '#BFE8D6'], [175, '#AEDCFF'], [225, '#F4A6B4'], [270, '#FFE27A'], [320, '#BFE8D6'], [370, '#AEDCFF']]
       .map(([x, c]) => { const y = 18 + 28.5 * Math.sin(Math.PI * ((x % 200) / 200)); return `<path d="M${x - 11} ${y - 2} L${x + 11} ${y - 2} L${x} ${y + 20} Z" fill="${c}" ${W}/>`; }).join('');
 
-    // floor planks: alternating shades, staggered seams
-    const rows = [[390, '#EDC197'], [418, '#E6B788'], [446, '#EDC197'], [474, '#E6B788']];
-    const planks = rows.map(([y, c], i) => `<rect x="0" y="${y}" width="400" height="28" fill="${c}"/>` +
-      [0, 1, 2, 3].map((k) => { const x = ((k * 120 + i * 55) % 400) + 20; return `<path d="M${x} ${y + 3} V${y + 25}" stroke="#D29E6E" stroke-width="2"/>`; }).join('') +
-      `<path d="M0 ${y + 28} H400" stroke="#D29E6E" stroke-width="2"/>`).join('');
+    // floor planks in perspective: rows get deeper towards the front and the seams fan out from the middle
+    const rows = [[390, 20, '#E3B180'], [410, 24, '#EABD8F'], [434, 29, '#E6B788'], [463, 39, '#EDC197']];
+    const fan = (x, y) => 200 + (x - 200) * (1 + (y - 390) / 220);
+    const planks = rows.map(([y, h, c], i) => `<rect x="0" y="${y}" width="400" height="${h}" fill="${c}"/>` +
+      [0, 1, 2, 3, 4].map((k) => { const x = ((k * 96 + i * 47) % 400) + 4; return `<path d="M${fan(x, y + 3).toFixed(1)} ${y + 3} L${fan(x, y + h - 3).toFixed(1)} ${y + h - 3}" stroke="#D29E6E" stroke-width="2"/>`; }).join('') +
+      `<path d="M0 ${y + h} H400" stroke="#D29E6E" stroke-width="2"/>`).join('');
+    // the sun (or moon) shining through the window lands on the rug as a window-shaped patch
+    const patch = `<g opacity="${night ? 0.35 : golden ? 0.7 : 0.8}"><path d="M150 414 L246 414 L292 470 L168 470 Z" fill="${beam}"/>` +
+      `<path d="M198 414 L230 470 M158 442 L269 442" stroke="${night ? '#9AA6D8' : '#E6B788'}" stroke-width="5" opacity=".45"/></g>`;
+    // a little wooden sign with the pet's name, hung above the bed
+    const name = String(opt.name || '').trim();
+    const nameLen = [...name].length;
+    const sign = name ? `<g transform="translate(74 322)"><path d="M0 0 L-30 13 M0 0 L30 13" stroke="#5b3a29" stroke-width="1.8" fill="none"/><circle r="2.6" fill="#E0A92E" stroke="#5b3a29" stroke-width="1.6"/>` +
+      `<rect x="-40" y="11" width="80" height="24" rx="7" fill="#C98B5E" ${sw(W, 2.5)}/><rect x="-36" y="14" width="72" height="18" rx="5" fill="none" stroke="#E3AD7E" stroke-width="1.6"/>` +
+      `<text x="0" y="28" text-anchor="middle" font-size="${nameLen > 7 ? Math.max(8, Math.round(84 / nameLen)) : 13}" font-weight="700" fill="#FFF6E9" font-family="Fredoka, 'Baloo 2', ui-rounded, sans-serif">${esc(name)}</text>` +
+      (xmas ? holly(-36, 13, 0.6) : `<path d="M34 12 C30 9 29.5 6.5 31.5 5.8 C32.6 5.4 34 6.4 34 7.4 C34 6.4 35.4 5.4 36.5 5.8 C38.5 6.5 38 9 34 12 Z" fill="#E8637A" stroke="#5b3a29" stroke-width="1.3"/>`) + '</g>' : '';
+    // evening warmth / night coolness over the whole room (the pet stays bright on top)
+    const tint = night ? '<rect width="400" height="500" fill="#2B2F5C" opacity=".14"/>' : golden ? '<rect width="400" height="500" fill="#FF9F6B" opacity=".12"/>' : '';
 
     const winterWindow = `<g clip-path="url(#winClip)">${flakes(scatter(14, 44, 114, 112, 116, 1.4, 2.8), 'win')}</g>` +
       `<path d="M40 234 V226 Q58 216 76 222 Q96 214 116 221 Q138 213 160 224 V234 Z" fill="${night ? '#C9D4F2' : '#fff'}"/>`;
-    const initial = [...String(opt.name || '').trim()][0];
-    const stocking = (x, col, mark) => `<g transform="translate(${x} 243)"><path d="M0 0 V5" stroke="#5b3a29" stroke-width="2"/>` +
-      `<path d="M-8 6 H8 V26 Q8 31 14 33 Q21 36 19 42 Q17 47 9 45 L-3 40 Q-8 37 -8 30 Z" fill="${col}" ${W}/>` +
-      `<rect x="-10" y="3" width="20" height="8" rx="4" fill="#FFF6E9" ${sw(W, 2)}/>${mark}</g>`;
-    const pawMark = `<g fill="#fff" transform="translate(1 24) scale(.55)"><ellipse cx="0" cy="4" rx="6" ry="5"/><circle cx="-6" cy="-4" r="2.6"/><circle cx="-2" cy="-8" r="2.6"/><circle cx="3" cy="-8" r="2.6"/><circle cx="7" cy="-3" r="2.6"/></g>`;
-    const stockings = stocking(70, '#E24B4A', initial ? `<text x="0" y="29" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Fredoka, 'Baloo 2', ui-rounded, sans-serif">${esc(initial.toUpperCase())}</text>` : pawMark) +
-      stocking(128, '#4E9A55', pawMark);
+    // our two red stockings from home: one with Santa, one with a reindeer
+    const stocking = (x, art) => `<g transform="translate(${x} 241) scale(1.15)"><path d="M0 0 V6" stroke="#5b3a29" stroke-width="2"/>` +
+      `<path d="M-13 10 H13 V34 Q13 40 20 42 Q30 45 29 53 Q27 60 17 58 L-3 51 Q-13 47 -13 38 Z" fill="#D93B3E" ${W}/>` +
+      `<path d="M19 42.5 Q30 45 29 53 Q27 60 17 58 Q21 52 19 42.5 Z" fill="#FFF6E9" ${sw(W, 1.8)}/>` +
+      `<path d="M9 12 V36" stroke="#B82E31" stroke-width="3" stroke-linecap="round" opacity=".55"/>${art}` +
+      `<path d="M-16 5 Q-12 2 -8 5 Q-4 2 0 5 Q4 2 8 5 Q12 2 16 5 V13 Q12 16 8 13 Q4 16 0 13 Q-4 16 -8 13 Q-12 16 -16 13 Z" fill="#FFF6E9" ${sw(W, 2)}/></g>`;
+    const santa = `<g transform="translate(-1 0)"><circle cx="0" cy="27" r="6.5" fill="#F8CBA8" stroke="#5b3a29" stroke-width="1.4"/>` +
+      `<path d="M-7.5 26 Q-9 37 0 39 Q9 37 7.5 26 Q6 31 0 31.5 Q-6 31 -7.5 26 Z" fill="#fff" stroke="#5b3a29" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<ellipse cx="-2.6" cy="30.6" rx="2.8" ry="1.5" fill="#fff" stroke="#5b3a29" stroke-width="1"/><ellipse cx="2.6" cy="30.6" rx="2.8" ry="1.5" fill="#fff" stroke="#5b3a29" stroke-width="1"/>` +
+      `<circle cx="-2.4" cy="25.6" r="1" fill="#2e1c12"/><circle cx="2.4" cy="25.6" r="1" fill="#2e1c12"/><circle cx="0" cy="28.4" r="1.3" fill="#E8806E"/>` +
+      `<ellipse cx="-4.4" cy="28" rx="1.4" ry=".9" fill="#F28C8C" opacity=".8"/><ellipse cx="4.4" cy="28" rx="1.4" ry=".9" fill="#F28C8C" opacity=".8"/>` +
+      `<path d="M-7 21 Q-5 12.5 2 12 Q8.5 12 10.5 18 Q7 16 4.5 17 Q6 19 7 21 Z" fill="#F0525A" stroke="#5b3a29" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<rect x="-8" y="20" width="16" height="4" rx="2" fill="#fff" stroke="#5b3a29" stroke-width="1.2"/><circle cx="11" cy="18.6" r="2.3" fill="#fff" stroke="#5b3a29" stroke-width="1.2"/></g>`;
+    const reindeer = `<g transform="translate(-1 0)"><path d="M-3 22 Q-6 16 -9.5 13 M-6.4 17.5 Q-9.5 18 -11.5 16 M3 22 Q6 16 9.5 13 M6.4 17.5 Q9.5 18 11.5 16" fill="none" stroke="#5b3a29" stroke-width="3.6" stroke-linecap="round"/>` +
+      `<path d="M-3 22 Q-6 16 -9.5 13 M-6.4 17.5 Q-9.5 18 -11.5 16 M3 22 Q6 16 9.5 13 M6.4 17.5 Q9.5 18 11.5 16" fill="none" stroke="#E9C79A" stroke-width="1.8" stroke-linecap="round"/>` +
+      `<ellipse cx="-7.4" cy="24.5" rx="3.4" ry="1.8" fill="#A0703F" stroke="#5b3a29" stroke-width="1.2" transform="rotate(-25 -7.4 24.5)"/><ellipse cx="7.4" cy="24.5" rx="3.4" ry="1.8" fill="#A0703F" stroke="#5b3a29" stroke-width="1.2" transform="rotate(25 7.4 24.5)"/>` +
+      `<path d="M-6 26 Q-6.5 20 0 20 Q6.5 20 6 26 L5 33 Q4 37.5 0 37.5 Q-4 37.5 -5 33 Z" fill="#A0703F" stroke="#5b3a29" stroke-width="1.4" stroke-linejoin="round"/>` +
+      `<ellipse cx="0" cy="33.5" rx="4.2" ry="3.4" fill="#D9A877"/><circle cx="-2.6" cy="26" r="1.1" fill="#2e1c12"/><circle cx="2.6" cy="26" r="1.1" fill="#2e1c12"/>` +
+      `<circle cx="-2.2" cy="25.6" r=".4" fill="#fff"/><circle cx="3" cy="25.6" r=".4" fill="#fff"/>` +
+      `<circle cx="0" cy="31.6" r="2.6" fill="#FF5F5F" stroke="#5b3a29" stroke-width="1.2"/><circle cx="-.8" cy="30.8" r=".8" fill="#fff" opacity=".9"/></g>`;
+    const stockings = stocking(64, santa) + stocking(128, reindeer);
     const xmasTree = `<g transform="translate(298 392)">
         <ellipse cx="0" cy="1" rx="52" ry="6" fill="#5b3a29" opacity=".15"/>
         <rect x="-5" y="-30" width="10" height="14" fill="#B07A50" ${W}/>
@@ -149,6 +176,8 @@
         <clipPath id="winClip"><rect x="40" y="114" width="120" height="120" rx="12"/></clipPath>
         <pattern id="wp" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="3" fill="#FFDDBD"/><path d="M24 20 l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6 Z" fill="#FFE3C7"/></pattern>
         <radialGradient id="glow"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".85"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="vig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#7a4a2c" stop-opacity="0"/><stop offset="1" stop-color="#7a4a2c" stop-opacity=".22"/></radialGradient>
+        <linearGradient id="fshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a2c" stop-opacity=".28"/><stop offset="1" stop-color="#7a4a2c" stop-opacity="0"/></linearGradient>
         <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${beam}" stop-opacity=".55"/><stop offset="1" stop-color="${beam}" stop-opacity="0"/></linearGradient>
       </defs>
 
@@ -158,7 +187,8 @@
 
       <!-- wainscoting -->
       <rect y="300" width="400" height="86" fill="#FFDCC0"/>
-      ${[0, 1, 2, 3, 4].map((i) => `<rect x="${12 + i * 78}" y="314" width="64" height="58" rx="6" fill="none" stroke="#F2BF9B" stroke-width="3"/>`).join('')}
+      <rect y="303" width="400" height="8" fill="url(#fshade)" opacity=".7"/>
+      ${[0, 1, 2, 3, 4].map((i) => { const x = 12 + i * 78; return `<rect x="${x}" y="314" width="64" height="58" rx="6" fill="#FFD3B3"/><path d="M${x + 2} 370 V322 Q${x + 2} 316 ${x + 8} 316 H${x + 62}" fill="none" stroke="#EDB48D" stroke-width="3" stroke-linecap="round"/><path d="M${x + 62} 318 V364 Q${x + 62} 370 ${x + 56} 370 H${x + 4}" fill="none" stroke="#FFE9D6" stroke-width="3" stroke-linecap="round"/>`; }).join('')}
       <rect x="-4" y="294" width="408" height="9" rx="3" fill="#F6C9A6" ${W}/>
 
       <!-- window -->
@@ -173,7 +203,9 @@
       <g transform="translate(130 204)"><path d="M-10 28 L10 28 L8 12 L-8 12 Z" fill="#D9784E" ${W}/><rect x="-5" y="-6" width="10" height="20" rx="5" fill="#7BBF6A" ${W}/><path d="M-5 4 h-5 v-8" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/><path d="M5 0 h5 v-7" fill="none" stroke="#5b3a29" stroke-width="2.5" stroke-linecap="round"/><circle cx="0" cy="-8" r="3" fill="#F4A6B4"/></g>
       <g transform="translate(58 214)"><rect x="-9" y="0" width="18" height="18" rx="3" fill="#85B7EB" ${W}/><circle cx="0" cy="-6" r="8" fill="#FFE27A" ${W}/><circle cx="0" cy="-6" r="3" fill="#E8637A"/></g>
 
-      <!-- polaroid + shelf + picture -->
+      <rect x="30" y="243" width="140" height="6" rx="3" fill="#7a4a2c" opacity=".12"/>
+      <!-- polaroid + shelf + picture (with soft shadows on the wall) -->
+      <g fill="#7a4a2c" opacity=".12"><rect x="185" y="114" width="68" height="64" rx="3" transform="rotate(-5 215 142)"/><rect x="270" y="201" width="86" height="68" rx="6"/><rect x="254" y="166" width="116" height="7" rx="3"/></g>
 ${photoFrames()}${xmas ? holly(268, 198) : ''}
       <g transform="translate(252 112)"><rect x="0" y="44" width="116" height="10" rx="4" fill="#C98B5E" ${W}/><path d="M14 54 l6 12 M102 54 l-6 12" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/>
         <path d="M10 44 L14 22 L34 22 L38 44 Z" fill="#E8637A" ${W}/><path d="M24 22 Q12 4 18 -4 Q26 6 24 22 Q28 0 40 0 Q36 16 24 22" fill="#6FBF73" ${W}/>
@@ -182,21 +214,28 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
 
       <!-- floor -->
       ${planks}
+      <rect y="392" width="400" height="22" fill="url(#fshade)"/>
       <rect x="-4" y="380" width="408" height="12" rx="3" fill="#FFF6E9" ${W}/>
-      <polygon points="44,236 156,236 330,500 80,500" fill="url(#beam)"/>${xmas ? stockings : ''}
+      <rect x="-4" y="386" width="408" height="2.5" fill="#EBD3B8"/>
+      <polygon points="44,236 156,236 246,414 150,414" fill="url(#beam)"/>${xmas ? stockings : ''}
 
       <!-- floor lamp -->
-      ${lampOn ? '<circle cx="356" cy="196" r="78" fill="url(#glow)"/>' : ''}
+      ${lampOn ? '<circle cx="356" cy="196" r="78" fill="url(#glow)"/><ellipse cx="350" cy="404" rx="70" ry="18" fill="url(#glow)" opacity=".8"/>' : ''}
+      <ellipse cx="360" cy="392" rx="24" ry="5" fill="#5b3a29" opacity=".14"/>
       <path d="M356 212 V388" stroke="#5b3a29" stroke-width="4"/><ellipse cx="356" cy="390" rx="18" ry="5" fill="#C98B5E" ${W}/>
       <path d="M330 216 L382 216 L370 174 L342 174 Z" fill="${lampOn ? '#FFF0B8' : '#FFE7A0'}" ${W}/><path d="M334 206 H378" stroke="#F6C945" stroke-width="3"/>
 
       <!-- rug -->
+      <ellipse cx="203" cy="462" rx="166" ry="34" fill="#7a4a2c" opacity=".14"/>
       <ellipse cx="200" cy="456" rx="164" ry="34" fill="#BFE8D6" ${W}/>
       <ellipse cx="200" cy="456" rx="136" ry="25" fill="#A8DEC6"/>
       <ellipse cx="200" cy="456" rx="108" ry="17" fill="#BFE8D6"/>
       <ellipse cx="200" cy="456" rx="80" ry="10" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 8" opacity=".8"/>
+      ${patch}
 
-      <!-- dog bed with a toy bone -->
+      <!-- dog bed with a toy bone, and the name sign above it -->
+      ${sign}
+      <ellipse cx="58" cy="444" rx="52" ry="10" fill="#5b3a29" opacity=".14"/>
       <g transform="translate(6 404)"><ellipse cx="48" cy="34" rx="50" ry="21" fill="#85B7EB" ${W}/><ellipse cx="48" cy="29" rx="38" ry="12" fill="#E6F1FB"/>
         <path d="M34 28 q-6 -4 -2 -7 q3 -2 5 2 h14 q2 -4 5 -2 q4 3 -2 7 q6 4 2 7 q-3 2 -5 -2 h-14 q-2 4 -5 2 q-4 -3 2 -7 Z" fill="#fff" ${sw(W, 2)}/>
         <path d="M2 34 Q48 62 94 34" fill="none" stroke="#5b3a29" stroke-width="2.5" opacity=".35"/></g>
@@ -208,8 +247,10 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
         <path d="M0 10 L50 10 L45 38 L5 38 Z" fill="#D9A06B" ${W}/><path d="M4 20 H46 M6 29 H44" stroke="#B07A50" stroke-width="2.5"/><path d="M15 10 V38 M25 10 V38 M35 10 V38" stroke="#B07A50" stroke-width="2"/></g>
 
       <!-- bowls -->
+      <ellipse cx="342" cy="451" rx="24" ry="4" fill="#5b3a29" opacity=".14"/><ellipse cx="372" cy="465" rx="20" ry="3.5" fill="#5b3a29" opacity=".14"/>
       <g transform="translate(318 428)"><path d="M0 0 L44 0 L38 22 L6 22 Z" fill="#E8637A" ${W}/><ellipse cx="22" cy="0" rx="22" ry="5" fill="#C98B5E" ${W}/><path d="M12 12 h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>
       <g transform="translate(352 446)"><path d="M0 0 L36 0 L31 18 L5 18 Z" fill="#85B7EB" ${W}/><ellipse cx="18" cy="0" rx="18" ry="4.5" fill="#CFEFFF" ${W}/></g>
+      <rect width="400" height="500" fill="url(#vig)"/>${tint}
     </svg>`;
   }
 
@@ -254,6 +295,15 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
     return `<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" class="bg-svg">
       <rect width="400" height="500" fill="${sky}"/>${skyArt}
 
+      <!-- far hills with a distant tree line, softened by haze -->
+      <defs><linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c('#fff', '#2B2F5C')}" stop-opacity="0"/><stop offset="1" stop-color="${c('#fff', '#2B2F5C')}" stop-opacity=".45"/></linearGradient>
+      <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g('#3d6650', '#1e2f2a', '#7d8db8', '#2B2F5C')}" stop-opacity="0"/><stop offset="1" stop-color="${g('#3d6650', '#1e2f2a', '#7d8db8', '#2B2F5C')}" stop-opacity=".16"/></linearGradient></defs>
+      <path d="M0 262 Q60 238 130 252 Q200 228 270 248 Q340 230 400 244 V340 H0 Z" fill="${g('#CFE9C3', '#30524a', '#EAF1F9', '#5B6896')}"/>
+      ${[[8, 254], [22, 250], [36, 248], [52, 247], [150, 247], [166, 243], [182, 240], [196, 238], [212, 239], [228, 242], [300, 240], [318, 238], [334, 237], [350, 238]].map(([x, y], i) => xmas
+        ? `<path d="M${x} ${y - 12 - (i % 3) * 2} L${x + 7} ${y + 4} H${x - 7} Z" fill="${c('#B8C8DA', '#4c5886')}"/>`
+        : `<circle cx="${x}" cy="${y - (i % 3) * 2}" r="${8 + (i % 3) * 1.5}" fill="${c('#A9D49E', '#2a473f')}"/>`).join('')}
+      <rect y="200" width="400" height="80" fill="url(#haze)"/>
+
       <!-- hills -->
       <path d="M0 300 Q70 252 150 290 Q230 240 310 284 Q360 262 400 278 V420 H0 Z" fill="${g('#BCE5AB', '#3d6650', '#E3EEF8', '#6E7DAA')}"/>
       ${[[60, 276], [96, 284], [250, 268], [372, 272]].map(([x, y]) => xmas
@@ -267,7 +317,8 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
       ${fence}
       ${xmas
         ? `<path d="M-4 352 Q100 346 200 351 Q300 345 404 352 Q300 349 200 354 Q100 349 -4 355 Z" fill="${SNOW}" ${sw(W, 2)}/>` + bulbs([24, 58, 92, 126, 160, 194, 228, 262, 296, 330, 364], () => 360)
-        : [[150, '#E8637A'], [176, '#F6C945'], [254, '#AFA9EC'], [280, '#E8637A']].map(([x, col]) => tulip(x, 392, col)).join('')}
+        : [[150, '#E8637A'], [176, '#F6C945'], [254, '#AFA9EC'], [280, '#E8637A'], [112, '#F4A6B4'], [204, '#85B7EB'], [304, '#F6C945']].map(([x, col]) => tulip(x, 392, col)).join('') +
+          [128, 192, 226, 268, 322].map((x, i) => daisy(x, 396 - (i % 2) * 3, 0.55)).join('')}
 
       <!-- lawn -->
       <path d="M0 386 Q100 378 200 386 Q300 394 400 384 V500 H0 Z" fill="${g('#B6E3A0', '#5e9468', '#F7FBFF', '#A3AFD4')}"/>
@@ -275,11 +326,14 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
       <path d="M-10 430 Q200 410 410 432 L410 452 Q200 432 -10 452 Z" fill="${g('#C3E9AE', '#66a070', '#E4EEF8', '#8F9CC6')}" opacity=".8"/>
       <path d="M-10 476 Q200 456 410 478 L410 494 Q200 476 -10 496 Z" fill="${g('#C3E9AE', '#66a070', '#E4EEF8', '#8F9CC6')}" opacity=".8"/>
 
-      <!-- stepping stones to the doghouse -->
+      <!-- a path winding to the doghouse, with stepping stones -->
+      <path d="M182 502 Q168 474 122 460 Q86 450 60 434 L86 431 Q112 442 150 450 Q222 464 282 502 Z" fill="${g('#F1DDB5', '#8f8a7c', '#DCE6F1', '#7783AE')}" stroke="${g('#D9B98A', '#6f6a5e', '#B9C7DA', '#5E6A96')}" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect y="420" width="400" height="80" fill="url(#near)"/>
       ${[[196, 484, 17], [160, 462, 15], [128, 444, 13], [100, 428, 11]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.5}" fill="${g('#EDE5D6', '#a9aab8', '#D6DFEA', '#7F8BB4')}" ${sw(W, 2)}/>`).join('')}
       ${xmas ? [[232, 492, -18], [214, 476, -28], [244, 470, -22], [222, 456, -34], [196, 446, -40], [206, 432, -46]].map(([x, y, r]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(.7)" fill="${c('#B9C7DA', '#6C79A3')}"><ellipse cx="0" cy="3" rx="5" ry="4"/><circle cx="-5" cy="-4" r="2.2"/><circle cx="-1.6" cy="-7" r="2.2"/><circle cx="2.2" cy="-7" r="2.2"/><circle cx="5.4" cy="-3.6" r="2.2"/></g>`).join('') : ''}
 
       <!-- doghouse -->
+      <ellipse cx="74" cy="432" rx="60" ry="7" fill="#5b3a29" opacity=".14"/>
       <g transform="translate(22 330)">
         <rect x="6" y="38" width="88" height="62" rx="4" fill="${c('#F4A6B4', '#b67c8b')}" ${W}/>
         <path d="M18 50 H82 M18 64 H82 M18 78 H82" stroke="${c('#E58A9C', '#9c6676')}" stroke-width="2"/>
@@ -294,6 +348,7 @@ ${photoFrames()}${xmas ? holly(268, 198) : ''}
 
       <!-- tree -->
       <g transform="translate(-14 0)">
+        <ellipse cx="334" cy="401" rx="38" ry="6" fill="#5b3a29" opacity=".14"/>
         <path d="M318 400 Q322 330 316 250 L344 250 Q338 330 346 400 Q332 396 318 400 Z" fill="${c('#B07A50', '#6e5240')}" ${W}/>
         <path d="M330 300 q10 -6 8 -16" fill="none" stroke="#5b3a29" stroke-width="2" stroke-linecap="round"/>
         <circle cx="296" cy="236" r="40" fill="${c('#6FBF73', '#3e7a4f')}" ${W}/><circle cx="364" cy="240" r="38" fill="${c('#6FBF73', '#3e7a4f')}" ${W}/>

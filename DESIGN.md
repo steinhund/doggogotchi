@@ -125,8 +125,9 @@ Touch targets are at least 48 px, and the app works with a thumb only.
   - growth stages are only scale and offset changes of the same parts;
   - the art costs nothing and needs no image files.
 - **Idle animation:** a breathing scale (1.00 ↔ 1.03), blinking every 3–6 s at random, a tail wag, and an occasional look-around or sit.
+- **Depth:** perspective floor planks, soft shadows under furniture and frames, the window light landing on the rug as a sunny patch, a wooden sign with the pet's name above the bed, a warm tint in the evening and a cool one at night; in the garden far hills with a hazy tree line, a path to the doghouse and flowers along the fence.
 - **Mood shows on the face:** eyebrow angle, mouth shape, ears down when sad, a green tint when sick.
-- **Christmas (all of December):** fairy lights instead of the bunting, snow outside the window, a decorated tree with presents, two stockings (one with the pet's initial), a snowy garden with a snowman and paw prints, falling snow, and a red Santa hat on the dogs. On 24–26 December the pet says Merry Christmas once a day.
+- **Christmas (all of December):** fairy lights instead of the bunting, snow outside the window, a decorated tree with presents, our two red stockings from home (one with Santa, one with a reindeer), a snowy garden with a snowman and paw prints, falling snow, and a red Santa hat on the dogs. On 24–26 December the pet says Merry Christmas once a day.
 
 ---
 
